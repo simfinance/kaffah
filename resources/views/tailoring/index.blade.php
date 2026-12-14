@@ -13,7 +13,7 @@
         </div>
         <div class="kf-tailoring-seal" aria-hidden="true">
             <span>THE</span>
-            <strong>K</strong>
+            <strong lang="ar" dir="rtl">ك</strong>
             <span>ATELIER</span>
         </div>
     </section>
@@ -211,9 +211,10 @@
     }
 
     .kf-tailoring-seal strong {
-        font-family: var(--kf-serif);
-        font-size: 46px;
-        line-height: .9;
+        font-family: 'Noto Naskh Arabic', serif;
+        font-size: 54px;
+        font-weight: 700;
+        line-height: 1;
     }
 
     .kf-tailoring-seal span {
@@ -450,7 +451,7 @@
         }
 
         .kf-tailoring-seal strong {
-            font-size: 34px;
+            font-size: 42px;
         }
 
         .kf-tailoring-seal span {
