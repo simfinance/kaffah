@@ -1,0 +1,53 @@
+name: Uji Aplikasi Kaffah
+
+on:
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-22.04
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v5
+
+            - name: Siapkan PHP 7.4 dan Composer
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '7.4'
+                  tools: composer:2.2
+                  extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, sqlite, tokenizer, xml
+
+            - name: Pasang dependency PHP
+              run: composer install --no-interaction --prefer-dist
+
+            - name: Siapkan Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: '14'
+                  cache: 'npm'
+
+            - name: Pasang dependency frontend
+              run: npm ci
+
+            - name: Build aset frontend
+              run: npm run production
+
+            - name: Siapkan konfigurasi pengujian
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate
+                  mkdir -p database
+                  touch database/testing.sqlite
+
+            - name: Jalankan pengujian Laravel
+              env:
+                  DB_CONNECTION: sqlite
+                  DB_DATABASE: database/testing.sqlite
+              run: vendor/bin/phpunit
