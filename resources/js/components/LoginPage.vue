@@ -44,8 +44,7 @@
 
             <div class="card">
                 <div class="card-head">
-                    <p class="kicker">Area pengelola</p>
-                    <h2>Masuk ke akun Anda</h2>
+                    <p class="kicker">Masuk ke akun Anda</p>
                     <p>Masukkan username dan kata sandi untuk melanjutkan ke dashboard.</p>
                 </div>
 
