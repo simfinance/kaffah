@@ -12,9 +12,11 @@ class LoginPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Masuk ke akun Anda');
-        $response->assertSee('name="email"', false);
+        $response->assertSee('name="username"', false);
         $response->assertSee('name="password"', false);
         $response->assertSee('name="remember"', false);
+        $response->assertDontSee('name="email"', false);
+        $response->assertSee('login-page', false);
     }
 
     public function test_dashboard_redirects_guest_to_login()
