@@ -9,7 +9,7 @@
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-    <a href="#" class="block bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition">
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
         <div class="w-12 h-12 rounded-xl bg-yellow-50 text-yellow-700 flex items-center justify-center">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 4l6 4 6-4 3 5-4 2v9H7v-9L3 9l3-5zM9 20v-5h6v5" />
@@ -17,8 +17,8 @@
         </div>
         <h2 class="mt-5 text-lg font-bold text-gray-900">Data PO Jahit</h2>
         <p class="mt-2 text-sm leading-relaxed text-gray-500">Catat pesanan jahit, data pelanggan, detail pesanan, dan target penyelesaian.</p>
-        <span class="inline-flex mt-5 text-sm font-semibold text-yellow-700">Segera dikerjakan <span class="ml-2">→</span></span>
-    </a>
+        <span class="inline-flex mt-5 text-sm font-semibold text-yellow-700">Tahap berikutnya</span>
+    </div>
 
     <div class="bg-white rounded-2xl border border-gray-200 p-6">
         <div class="w-12 h-12 rounded-xl bg-gray-100 text-gray-500 flex items-center justify-center">
