@@ -53,6 +53,7 @@
                     <label for="customer-search" class="mb-2 block text-sm font-semibold text-gray-700">Nama Customer <span class="text-red-500">*</span></label>
                     <input
                         id="customer-search"
+                        name="customer_name"
                         type="text"
                         autocomplete="off"
                         placeholder="Ketik nama atau nomor HP customer..."
@@ -131,7 +132,7 @@
                 <div id="po-items" class="space-y-4">
                     <div class="po-item rounded-xl border border-gray-200 bg-gray-50 p-4" data-item-index="0">
                         <div class="mb-3 flex items-center justify-between">
-                            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-800">Item Pesanan 01</p>
+                            <p class="po-item-index text-xs font-extrabold uppercase tracking-wider text-yellow-800">Item Pesanan 01</p>
                             <button type="button" class="po-remove hidden text-xs font-bold text-red-600 hover:text-red-800">Hapus item</button>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -391,7 +392,7 @@
 
             items.forEach(function (item, index)
             {
-                item.querySelector('.po-item-index').textContent = String(index + 1).padStart(2, '0');
+                item.querySelector('.po-item-index').textContent = 'Item Pesanan ' + String(index + 1).padStart(2, '0');
                 item.querySelector('.po-remove').classList.toggle('hidden', items.length === 1);
             });
         }
@@ -407,7 +408,7 @@
                 input.name = input.name.replace(/items\[0\]/, 'items[' + itemIndex + ']');
             });
 
-            item.querySelector('.po-item-index').textContent = String(itemsContainer.querySelectorAll('.po-item').length + 1).padStart(2, '0');
+            item.querySelector('.po-item-index').textContent = 'Item Pesanan ' + String(itemsContainer.querySelectorAll('.po-item').length + 1).padStart(2, '0');
             item.querySelector('.po-remove').classList.remove('hidden');
             itemsContainer.appendChild(item);
             itemIndex++;
@@ -419,13 +420,6 @@
         document.getElementById('shipping-cost').addEventListener('input', updateGrandTotal);
 
         const firstItem = itemsContainer.querySelector('.po-item');
-        const firstIndex = document.createElement('span');
-        firstIndex.className = 'po-item-index';
-        firstIndex.textContent = '01';
-        firstIndex.style.display = 'none';
-        firstItem.querySelector('.po-item-index-placeholder')?.remove();
-        firstItem.querySelector('.po-item-index')?.remove();
-        firstItem.querySelector('.po-item').appendChild?.(firstIndex);
         bindItem(firstItem);
         updateGrandTotal();
 
