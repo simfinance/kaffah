@@ -1,0 +1,94 @@
+name: Siapkan Kerangka Laravel
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    bootstrap:
+        runs-on: ubuntu-22.04
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Siapkan PHP 7.4 dan Composer
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '7.4'
+                  tools: composer:2.2
+                  extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, tokenizer, xml
+
+            - name: Siapkan Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '14'
+
+            - name: Buat proyek Laravel 7
+              run: |
+                  composer create-project laravel/laravel:^7.0 /tmp/kaffah-app --no-interaction --prefer-dist
+
+            - name: Pasang Vue 2 dan Tailwind CSS
+              working-directory: /tmp/kaffah-app
+              run: |
+                  npm install vue@2.6.14 vue-template-compiler@2.6.14 tailwindcss@1.9.6
+                  npm install
+
+            - name: Siapkan konfigurasi frontend
+              working-directory: /tmp/kaffah-app
+              run: |
+                  cat > webpack.mix.js <<'EOF'
+                  const mix = require('laravel-mix');
+
+                  mix.js('resources/js/app.js', 'public/js')
+                      .sass('resources/sass/app.scss', 'public/css');
+
+                  if (mix.inProduction()) {
+                      mix.version();
+                  }
+                  EOF
+
+                  cat > tailwind.config.js <<'EOF'
+                  module.exports = {
+                      theme: {
+                          extend: {}
+                      },
+                      variants: {},
+                      plugins: []
+                  };
+                  EOF
+
+                  cat > resources/sass/app.scss <<'EOF'
+                  @import '~tailwindcss/base';
+                  @import '~tailwindcss/components';
+                  @import '~tailwindcss/utilities';
+                  EOF
+
+                  cat > resources/js/app.js <<'EOF'
+                  require('./bootstrap');
+
+                  window.Vue = require('vue');
+
+                  Vue.component('example-component', require('./components/ExampleComponent.vue').default);
+
+                  const app = new Vue({
+                      el: '#app'
+                  });
+                  EOF
+
+            - name: Build aset produksi
+              working-directory: /tmp/kaffah-app
+              run: |
+                  npm run production
+
+            - name: Gabungkan kerangka Laravel ke repository
+              run: |
+                  rsync -a --exclude='.git' /tmp/kaffah-app/ ./
+                  rm -f .env
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -A
+                  git commit -m "Bangun kerangka Laravel 7 dan frontend Vue"
+                  git push origin HEAD:main
