@@ -12,7 +12,7 @@ jobs:
 
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Siapkan PHP 7.4 dan Composer
               uses: shivammathur/setup-php@v2
@@ -22,7 +22,7 @@ jobs:
                   extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, tokenizer, xml
 
             - name: Siapkan Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: '14'
 
@@ -39,11 +39,15 @@ jobs:
             - name: Siapkan konfigurasi frontend
               working-directory: /tmp/kaffah-app
               run: |
+                  mkdir -p resources/css
+
                   cat > webpack.mix.js <<'EOF'
                   const mix = require('laravel-mix');
 
                   mix.js('resources/js/app.js', 'public/js')
-                      .sass('resources/sass/app.scss', 'public/css');
+                      .postCss('resources/css/app.css', 'public/css', [
+                          require('tailwindcss')
+                      ]);
 
                   if (mix.inProduction()) {
                       mix.version();
@@ -60,18 +64,16 @@ jobs:
                   };
                   EOF
 
-                  cat > resources/sass/app.scss <<'EOF'
-                  @import '~tailwindcss/base';
-                  @import '~tailwindcss/components';
-                  @import '~tailwindcss/utilities';
+                  cat > resources/css/app.css <<'EOF'
+                  @tailwind base;
+                  @tailwind components;
+                  @tailwind utilities;
                   EOF
 
                   cat > resources/js/app.js <<'EOF'
                   require('./bootstrap');
 
                   window.Vue = require('vue');
-
-                  Vue.component('example-component', require('./components/ExampleComponent.vue').default);
 
                   const app = new Vue({
                       el: '#app'
