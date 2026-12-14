@@ -33,6 +33,33 @@ class TailoringOrderController extends Controller
         return response()->json($customers);
     }
 
+    private function encodeMeasurements(array $item)
+    {
+        $values = array_filter($item['measurements'] ?? [], function ($value) {
+            return $value !== null && $value !== '';
+        });
+
+        $measurementData = [
+            'type' => $item['measurement_type'] ?? null,
+            'size_label' => $item['size_label'] ?? null,
+            'size_label_custom' => $item['size_label_custom'] ?? null,
+            'values' => $values,
+            'custom' => trim($item['custom_measurements'] ?? ''),
+        ];
+
+        if (
+            empty($measurementData['type']) &&
+            empty($measurementData['size_label']) &&
+            empty($measurementData['size_label_custom']) &&
+            empty($measurementData['values']) &&
+            $measurementData['custom'] === ''
+        ) {
+            return null;
+        }
+
+        return json_encode($measurementData, JSON_UNESCAPED_UNICODE);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -49,6 +76,12 @@ class TailoringOrderController extends Controller
             'items.*.product' => 'required|string|max:255',
             'items.*.material' => 'nullable|string|max:255',
             'items.*.description' => 'nullable|string',
+            'items.*.measurement_type' => 'nullable|in:baju,celana_rok,jilbab,custom',
+            'items.*.size_label' => 'nullable|in:XS,S,M,L,XL,XXL,XXXL',
+            'items.*.size_label_custom' => 'nullable|string|max:100',
+            'items.*.measurements' => 'nullable|array',
+            'items.*.measurements.*' => 'nullable|numeric|min:0|max:9999',
+            'items.*.custom_measurements' => 'nullable|string|max:2000',
             'items.*.price' => 'required|numeric|min:0',
             'items.*.qty' => 'required|integer|min:1',
             'items.*.discount' => 'nullable|numeric|min:0',
@@ -118,6 +151,7 @@ class TailoringOrderController extends Controller
                     'product' => $item['product'],
                     'material' => $item['material'] ?? null,
                     'description' => $item['description'] ?? null,
+                    'measurements' => $this->encodeMeasurements($item),
                     'price' => $price,
                     'qty' => $qty,
                     'discount' => $discount,
