@@ -18,5 +18,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', 'DashboardController@index')->name('dashboard');
+    Route::view('/tailoring', 'tailoring.index')->name('tailoring.index');
+    Route::view('/order', 'orders.index')->name('orders.index');
+    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
     Route::post('/keluar', 'Auth\LoginController@logout')->name('logout');
 });
