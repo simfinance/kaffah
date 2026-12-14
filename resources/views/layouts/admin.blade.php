@@ -220,11 +220,11 @@
             width: 54px;
             height: 54px;
             margin-top: -22px;
-            border: 2px solid rgba(247,226,160,.9);
+            border: 2px solid rgba(217,173,69,.85);
             border-radius: 50%;
-            background: var(--kf-gold-metal);
-            color: var(--kf-black);
-            box-shadow: 0 6px 18px rgba(217,173,69,.38), 0 0 0 5px rgba(14,12,9,.95);
+            background: linear-gradient(145deg, #25211a 0%, #17140f 100%);
+            color: var(--kf-gold-light);
+            box-shadow: 0 6px 18px rgba(0,0,0,.38), 0 0 0 5px rgba(14,12,9,.95);
         }
         .kf-tab--featured .kf-tab-icon svg {
             width: 27px;
