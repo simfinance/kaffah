@@ -11,10 +11,8 @@
             <h2>Ruang Kerja Tailoring</h2>
             <p class="kf-tailoring-description">Kelola setiap detail layanan jahit dengan lebih rapi, personal, dan terarah.</p>
         </div>
-        <div class="kf-tailoring-seal" aria-hidden="true">
-            <span>THE</span>
-            <strong lang="ar" dir="rtl">ك</strong>
-            <span>ATELIER</span>
+        <div class="kf-tailoring-seal">
+            <img src="{{ asset('images/kaffah_hijab.png') }}" alt="Kaffah Hijab">
         </div>
     </section>
 
@@ -196,31 +194,19 @@
     .kf-tailoring-seal {
         position: relative;
         z-index: 1;
-        display: flex;
+        display: block;
         flex: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: 104px;
-        height: 104px;
-        margin-left: 20px;
-        border: 1px solid rgba(217, 173, 69, .65);
-        border-radius: 50%;
-        color: #e6c777;
-        box-shadow: inset 0 0 0 5px rgba(217, 173, 69, .07);
+        width: 250px;
+        max-width: 34%;
+        height: auto;
+        margin-left: 24px;
     }
 
-    .kf-tailoring-seal strong {
-        font-family: 'Noto Naskh Arabic', serif;
-        font-size: 54px;
-        font-weight: 700;
-        line-height: 1;
-    }
-
-    .kf-tailoring-seal span {
-        font-size: 7px;
-        font-weight: 800;
-        letter-spacing: .25em;
+    .kf-tailoring-seal img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
     }
 
     .kf-tailoring-section-heading {
@@ -445,17 +431,9 @@
         }
 
         .kf-tailoring-seal {
-            width: 72px;
-            height: 72px;
+            width: 145px;
+            max-width: 38%;
             margin-left: 10px;
-        }
-
-        .kf-tailoring-seal strong {
-            font-size: 42px;
-        }
-
-        .kf-tailoring-seal span {
-            font-size: 6px;
         }
 
         .kf-tailoring-card {
