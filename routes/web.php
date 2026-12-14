@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TailoringOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', 'HomeController@index')->name('home');
@@ -19,6 +20,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', 'DashboardController@index')->name('dashboard');
     Route::view('/tailoring', 'tailoring.index')->name('tailoring.index');
+    Route::get('/tailoring/po-jahit', 'TailoringOrderController@create')->name('tailoring.po.create');
+    Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
+    Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::view('/order', 'orders.index')->name('orders.index');
     Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
     Route::post('/keluar', 'Auth\LoginController@logout')->name('logout');
