@@ -16,7 +16,7 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
         ]);
 
@@ -32,9 +32,9 @@ class LoginController extends Controller
 
         return back()
             ->withErrors([
-                'email' => 'Email atau kata sandi tidak sesuai, atau akun tidak aktif.',
+                'username' => 'Username atau kata sandi tidak sesuai, atau akun tidak aktif.',
             ])
-            ->onlyInput('email');
+            ->onlyInput('username');
     }
 
     public function logout(Request $request)
