@@ -2,8 +2,8 @@
 <div class="page">
 
     <aside class="brand-panel">
-        <a href="{{ homeUrl }}" class="brand" aria-label="Kaffah Hijab, ke halaman utama">
-            <img src="{{ logoUrl }}" alt="Kaffah Hijab" class="brand-logo" width="300" height="120">
+        <a :href="homeUrl" class="brand" aria-label="Kaffah Hijab, ke halaman utama">
+            <img :src="logoUrl" alt="Kaffah Hijab" class="brand-logo" width="300" height="120">
         </a>
 
         <div class="hero">
@@ -39,7 +39,7 @@
         <div class="form-wrap">
 
             <div class="brand-mobile">
-                <img src="{{ logoUrl }}" alt="Kaffah Hijab" class="brand-logo" width="230" height="92">
+                <img :src="logoUrl" alt="Kaffah Hijab" class="brand-logo" width="230" height="92">
             </div>
 
             <div class="card">
@@ -105,7 +105,7 @@
                 </form>
 
                 <div class="card-foot">
-                    <a href="{{ homeUrl }}" class="back-link">Kembali ke halaman utama</a>
+                    <a :href="homeUrl" class="back-link">Kembali ke halaman utama</a>
                 </div>
             </div>
 
