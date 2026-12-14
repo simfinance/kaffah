@@ -1,7 +1,6 @@
 <template>
 <div class="page">
 
-    {{-- Panel merek (desktop) --}}
     <aside class="brand-panel">
         <a href="{{ homeUrl }}" class="brand" aria-label="Kaffah Hijab, ke halaman utama">
             <img src="{{ logoUrl }}" alt="Kaffah Hijab" class="brand-logo" width="300" height="120">
@@ -36,7 +35,6 @@
         <p class="copyright">&copy; {{ currentYear }} Kaffah Store</p>
     </aside>
 
-    {{-- Panel formulir --}}
     <main class="form-panel">
         <div class="form-wrap">
 
