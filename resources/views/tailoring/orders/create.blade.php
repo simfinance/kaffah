@@ -161,6 +161,53 @@
                                 <input name="items[0][description]" type="text" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500" placeholder="Ukuran, model, detail jahitan, dan catatan lain">
                             </div>
                         </div>
+
+                        <div class="mt-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+                            <div class="mb-3">
+                                <h4 class="text-sm font-bold text-gray-800">Informasi Ukuran</h4>
+                                <p class="mt-1 text-xs text-gray-600">Pilih jenis produk agar kolom ukuran umum ditampilkan. Semua ukuran menggunakan satuan cm.</p>
+                            </div>
+
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Jenis Ukuran</label>
+                                    <select name="items[0][measurement_type]" class="po-measurement-type w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500">
+                                        <option value="baju">Baju / Gamis / Tunik</option>
+                                        <option value="celana_rok">Celana / Rok</option>
+                                        <option value="jilbab">Jilbab / Khimar</option>
+                                        <option value="custom">Ukuran Custom / Lainnya</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Label Ukuran</label>
+                                    <select name="items[0][size_label]" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500">
+                                        <option value="">Tidak menggunakan label</option>
+                                        <option value="XS">XS</option>
+                                        <option value="S">S</option>
+                                        <option value="M">M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label class="mb-1 block text-xs font-semibold text-gray-600">Label Ukuran Custom</label>
+                                    <input name="items[0][size_label_custom]" type="text" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500" placeholder="Contoh: All Size, ukuran khusus customer">
+                                </div>
+                            </div>
+
+                            <div class="po-measurement-fields mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+                            <div class="mt-4">
+                                <label class="mb-1 block text-xs font-semibold text-gray-600">Ukuran Tambahan / Custom</label>
+                                <textarea name="items[0][custom_measurements]" rows="2" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500" placeholder="Satu ukuran per baris, contoh: Lingkar pergelangan: 18 cm"></textarea>
+                                <p class="mt-1 text-xs text-gray-500">Isi jika ada ukuran khusus yang tidak tersedia pada kolom di atas.</p>
+                            </div>
+                        </div>
+
                         <div class="mt-3 flex justify-end border-t border-gray-200 pt-3">
                             <p class="text-xs text-gray-500">Subtotal item: <strong class="po-subtotal text-sm text-gray-900">Rp0</strong></p>
                         </div>
@@ -371,8 +418,70 @@
             document.getElementById('po-grand-total').textContent = formatRupiah(total);
         }
 
+        function renderMeasurementFields(item)
+        {
+            const type = item.querySelector('.po-measurement-type').value;
+            const container = item.querySelector('.po-measurement-fields');
+            const itemIndex = item.dataset.itemIndex;
+            const fields = {
+                baju: [
+                    ['lingkar_dada', 'Lingkar Dada'],
+                    ['lingkar_pinggang', 'Lingkar Pinggang'],
+                    ['lingkar_pinggul', 'Lingkar Pinggul'],
+                    ['lebar_bahu', 'Lebar Bahu'],
+                    ['panjang_baju', 'Panjang Baju'],
+                    ['panjang_lengan', 'Panjang Lengan'],
+                    ['lingkar_lengan', 'Lingkar Lengan']
+                ],
+                celana_rok: [
+                    ['lingkar_pinggang', 'Lingkar Pinggang'],
+                    ['lingkar_pinggul', 'Lingkar Pinggul'],
+                    ['panjang_celana_rok', 'Panjang Celana / Rok'],
+                    ['lingkar_paha', 'Lingkar Paha'],
+                    ['lingkar_bawah_celana', 'Lingkar Bawah Celana'],
+                    ['tinggi_pesak', 'Tinggi Pesak (Celana)']
+                ],
+                jilbab: [
+                    ['lingkar_wajah', 'Lingkar Wajah (Jilbab Instan / Bergo)'],
+                    ['panjang_depan', 'Panjang Depan'],
+                    ['panjang_belakang', 'Panjang Belakang'],
+                    ['lebar_jilbab', 'Lebar Jilbab']
+                ],
+                custom: []
+            };
+
+            container.innerHTML = '';
+
+            (fields[type] || []).forEach(function (field)
+            {
+                const wrapper = document.createElement('div');
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+
+                wrapper.className = 'block';
+                label.className = 'mb-1 block text-xs font-semibold text-gray-600';
+                label.textContent = field[1] + ' (cm)';
+                input.type = 'number';
+                input.min = '0';
+                input.max = '9999';
+                input.step = '0.1';
+                input.name = 'items[' + itemIndex + '][measurements][' + field[0] + ']';
+                input.className = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-yellow-500';
+                input.placeholder = 'Dalam cm';
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                container.appendChild(wrapper);
+            });
+        }
+
         function bindItem(item)
         {
+            item.querySelector('.po-measurement-type').addEventListener('change', function ()
+            {
+                renderMeasurementFields(item);
+            });
+
             item.querySelectorAll('.po-price, .po-qty, .po-discount').forEach(function (input)
             {
                 input.addEventListener('input', updateGrandTotal);
@@ -402,10 +511,26 @@
             const item = itemsContainer.querySelector('.po-item').cloneNode(true);
             item.dataset.itemIndex = itemIndex;
 
-            item.querySelectorAll('input').forEach(function (input)
+            item.querySelectorAll('input, select, textarea').forEach(function (control)
             {
-                input.value = input.classList.contains('po-qty') ? '1' : (input.classList.contains('po-price') || input.classList.contains('po-discount') ? '0' : '');
-                input.name = input.name.replace(/items\[0\]/, 'items[' + itemIndex + ']');
+                if (control.classList.contains('po-qty'))
+                {
+                    control.value = '1';
+                }
+                else if (control.classList.contains('po-price') || control.classList.contains('po-discount'))
+                {
+                    control.value = '0';
+                }
+                else if (control.classList.contains('po-measurement-type'))
+                {
+                    control.value = 'baju';
+                }
+                else
+                {
+                    control.value = '';
+                }
+
+                control.name = control.name.replace(/items\[0\]/, 'items[' + itemIndex + ']');
             });
 
             item.querySelector('.po-item-index').textContent = 'Item Pesanan ' + String(itemsContainer.querySelectorAll('.po-item').length + 1).padStart(2, '0');
@@ -413,6 +538,7 @@
             itemsContainer.appendChild(item);
             itemIndex++;
             bindItem(item);
+            renderMeasurementFields(item);
             updateGrandTotal();
         }
 
@@ -421,6 +547,7 @@
 
         const firstItem = itemsContainer.querySelector('.po-item');
         bindItem(firstItem);
+        renderMeasurementFields(firstItem);
         updateGrandTotal();
 
         form.addEventListener('submit', function (event)
