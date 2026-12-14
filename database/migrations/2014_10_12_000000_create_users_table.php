@@ -10,12 +10,10 @@ class CreateUsersTable extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('name', 150);
-            $table->string('username', 50)->unique();
-            $table->string('email', 190)->nullable()->unique();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->string('role', 20)->default('staff');
-            $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });
