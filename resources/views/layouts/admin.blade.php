@@ -99,7 +99,9 @@
             height: 46px;
             padding: 2px;
             border-radius: 15px;
-            background: var(--kf-gold-metal);
+            border: 1px solid rgba(217,173,69,.65);
+            background: rgba(0,0,0,.62);
+            box-shadow: 0 4px 18px rgba(0,0,0,.35), inset 0 0 12px rgba(217,173,69,.08);
         }
         .kf-logo img {
             display: block;
@@ -107,7 +109,7 @@
             height: 100%;
             object-fit: contain;
             border-radius: 13px;
-            background: #fff;
+            background: transparent;
         }
         .kf-heading { flex: 1; min-width: 0; }
         .kf-eyebrow {
@@ -325,7 +327,7 @@
     </style>
 </head>
 <body class="kf-body text-gray-800 antialiased">
-    <div id="app" class="kf-shell">
+    <div id="kf-shell" class="kf-shell">
         <div class="kf-main-col">
             <header class="kf-appbar">
                 <span class="kf-logo">
@@ -347,128 +349,12 @@
         </div>
     </div>
 
-    {{-- Navigasi Vue dipasang di luar #app agar tidak bentrok dengan js/app.js --}}
     <div id="kf-nav"></div>
 
+    <script>
+        window.kfData = {!! json_encode($kfData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
+    </script>
     <script src="{{ mix('js/app.js') }}"></script>
     @stack('scripts')
-
-    <script>window.kfData = {!! json_encode($kfData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
-    @verbatim
-    <script type="module">
-        import { createApp, ref, nextTick } from 'https://unpkg.com/vue@3.5.13/dist/vue.esm-browser.prod.js';
-
-        createApp({
-            setup() {
-                const data = window.kfData;
-                const open = ref(false);
-                const sheet = ref(null);
-                let opener = null;
-                let startY = null;
-
-                const gear = 'M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.900V10.1L4.2 8.500l1.7-3 2.3.8 1.6-.9.5-2.4zM12 8.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z';
-
-                async function show(event) {
-                    opener = event.currentTarget;
-                    open.value = true;
-                    document.body.style.overflow = 'hidden';
-                    await nextTick();
-                    sheet.value.focus();
-                }
-
-                function hide() {
-                    open.value = false;
-                    document.body.style.overflow = '';
-                    if (opener) opener.focus();
-                }
-
-                // Geser pegangan ke bawah untuk menutup, seperti aplikasi native.
-                const dragStart = (e) => { startY = e.clientY; e.target.setPointerCapture(e.pointerId); };
-                const dragEnd = (e) => {
-                    if (startY !== null && e.clientY - startY > 50) hide();
-                    startY = null;
-                };
-
-                const haptic = () => { if (navigator.vibrate) navigator.vibrate(8); };
-
-                return { ...data, open, sheet, gear, show, hide, dragStart, dragEnd, haptic };
-            },
-            template: `
-                <aside class="kf-sidebar">
-                    <a class="kf-brand" :href="tabs[0].url">
-                        <span class="kf-logo"><img :src="logoUrl" alt="Kaffah Hijab"></span>
-                        <span><strong>Kaffah<em>.</em></strong><small>STORE MANAGEMENT</small></span>
-                    </a>
-                    <nav aria-label="Menu utama">
-                        <a v-for="tab in tabs" :key="tab.label" :href="tab.url"
-                           class="kf-side-link" :class="{ 'is-active': tab.active }">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" :d="tab.icon" />
-                            </svg>
-                            {{ tab.label }}
-                        </a>
-                        <button type="button" class="kf-side-link" :class="{ 'is-active': settingsActive }" @click="show">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" :d="gear" />
-                            </svg>
-                            Setting
-                        </button>
-                    </nav>
-                </aside>
-
-                <nav class="kf-tabbar" aria-label="Menu utama">
-                    <a v-for="tab in tabs" :key="tab.label" :href="tab.url"
-                       class="kf-tab" :class="{ 'is-active': tab.active && !open }"
-                       :aria-current="tab.active ? 'page' : null" @click="haptic">
-                        <span class="kf-tab-icon">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" :d="tab.icon" />
-                            </svg>
-                        </span>
-                        {{ tab.label }}
-                    </a>
-                    <button type="button" class="kf-tab" :class="{ 'is-active': open || settingsActive }"
-                            aria-haspopup="dialog" :aria-expanded="open" @click="haptic(); show($event)">
-                        <span class="kf-tab-icon">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" :d="gear" />
-                            </svg>
-                        </span>
-                        Setting
-                    </button>
-                </nav>
-
-                <Transition name="kf-sheet">
-                    <div v-if="open" class="kf-backdrop" @click.self="hide" @keydown.esc="hide">
-                        <section ref="sheet" class="kf-sheet" role="dialog" aria-modal="true" aria-label="Setting" tabindex="-1">
-                            <div class="kf-grab" @pointerdown="dragStart" @pointerup="dragEnd"><span></span></div>
-                            <h2>Setting</h2>
-                            <div class="kf-profile">
-                                <span class="kf-avatar">{{ user.initial }}</span>
-                                <div><strong>{{ user.name }}</strong><small>Administrator</small></div>
-                            </div>
-                            <a v-if="settingsUrl" class="kf-row" :href="settingsUrl">
-                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" :d="gear" />
-                                </svg>
-                                Pengaturan toko
-                            </a>
-                            <form method="POST" :action="logoutUrl">
-                                <input type="hidden" name="_token" :value="csrf">
-                                <button type="submit" class="kf-row">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 012 2v14a2 2 0 01-2 2h-7" />
-                                    </svg>
-                                    Keluar
-                                </button>
-                            </form>
-                            <button type="button" class="kf-row" @click="hide">Tutup</button>
-                        </section>
-                    </div>
-                </Transition>
-            `,
-        }).mount('#kf-nav');
-    </script>
-    @endverbatim
 </body>
 </html>
