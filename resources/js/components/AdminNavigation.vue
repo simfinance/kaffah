@@ -41,20 +41,63 @@
 
         <nav class="kf-tabbar" aria-label="Menu utama">
             <a
-                v-for="tab in tabs"
-                :key="tab.label"
-                :href="tab.url"
+                :href="homeTab.url"
                 class="kf-tab"
-                :class="{ 'is-active': tab.active && !open }"
-                :aria-current="tab.active ? 'page' : null"
+                :class="{ 'is-active': homeTab.active }"
+                :aria-current="homeTab.active ? 'page' : null"
                 @click="haptic"
             >
                 <span class="kf-tab-icon">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" :d="tab.icon"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="homeTab.icon"></path>
                     </svg>
                 </span>
-                {{ tab.label }}
+                Home
+            </a>
+
+            <a
+                :href="orderTab.url"
+                class="kf-tab"
+                :class="{ 'is-active': orderTab.active }"
+                :aria-current="orderTab.active ? 'page' : null"
+                @click="haptic"
+            >
+                <span class="kf-tab-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="orderTab.icon"></path>
+                    </svg>
+                </span>
+                Order
+            </a>
+
+            <a
+                :href="tailoringTab.url"
+                class="kf-tab kf-tab--featured"
+                :class="{ 'is-active': tailoringTab.active }"
+                :aria-current="tailoringTab.active ? 'page' : null"
+                @click="haptic"
+            >
+                <span class="kf-tab-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="tailoringTab.icon"></path>
+                    </svg>
+                </span>
+                Tailoring
+            </a>
+
+            <a
+                :href="catalogTab.url"
+                class="kf-tab"
+                :class="{ 'is-active': catalogTab.active }"
+                :aria-current="catalogTab.active ? 'page' : null"
+                @click="haptic"
+            >
+                <span class="kf-tab-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="catalogTab.icon"></path>
+                    </svg>
+                </span>
+                Katalog
             </a>
 
             <button
@@ -163,6 +206,26 @@ export default {
         tabs()
         {
             return this.config.tabs || [];
+        },
+
+        homeTab()
+        {
+            return this.tabs.find((tab) => tab.label === 'Home') || {};
+        },
+
+        tailoringTab()
+        {
+            return this.tabs.find((tab) => tab.label === 'Tailoring') || {};
+        },
+
+        orderTab()
+        {
+            return this.tabs.find((tab) => tab.label === 'Order') || {};
+        },
+
+        catalogTab()
+        {
+            return this.tabs.find((tab) => tab.label === 'Katalog') || {};
         }
     },
 

@@ -2,8 +2,14 @@
     $kfUser = auth()->user();
     $kfInitial = mb_strtoupper(mb_substr($kfUser->name, 0, 1));
 
-    // Ikon Tailoring, Order, dan Katalog sama persis dengan versi sebelumnya.
+    // Urutan menu desktop dimulai dari Home, lalu menu operasional.
     $kfTabs = [
+        [
+            'label' => 'Home',
+            'url' => route('dashboard'),
+            'active' => request()->routeIs('dashboard'),
+            'icon' => 'M3 10.5L12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6',
+        ],
         [
             'label' => 'Tailoring',
             'url' => route('tailoring.index'),
@@ -167,10 +173,10 @@
             right: 12px;
             bottom: calc(var(--kf-safe-bottom) + 10px);
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             max-width: 520px;
             margin: 0 auto;
-            padding: 8px 6px;
+            padding: 14px 6px 8px;
             border: 1px solid rgba(217,173,69,.38);
             border-radius: 26px;
             background: rgba(14,12,9,.95);
@@ -205,6 +211,31 @@
         }
         .kf-tab svg { width: 22px; height: 22px; }
         .kf-tab.is-active { color: var(--kf-gold-light); }
+        .kf-tab--featured {
+            position: relative;
+            z-index: 1;
+            color: var(--kf-gold-light);
+        }
+        .kf-tab--featured .kf-tab-icon {
+            width: 54px;
+            height: 54px;
+            margin-top: -22px;
+            border: 2px solid rgba(247,226,160,.9);
+            border-radius: 50%;
+            background: var(--kf-gold-metal);
+            color: var(--kf-black);
+            box-shadow: 0 6px 18px rgba(217,173,69,.38), 0 0 0 5px rgba(14,12,9,.95);
+        }
+        .kf-tab--featured .kf-tab-icon svg {
+            width: 27px;
+            height: 27px;
+        }
+        .kf-tab--featured.is-active .kf-tab-icon {
+            box-shadow: 0 6px 22px rgba(217,173,69,.55), 0 0 0 5px rgba(14,12,9,.95);
+        }
+        .kf-tab--featured:active .kf-tab-icon {
+            transform: scale(.94);
+        }
         .kf-tab.is-active .kf-tab-icon {
             background: var(--kf-gold-metal);
             color: var(--kf-black);
