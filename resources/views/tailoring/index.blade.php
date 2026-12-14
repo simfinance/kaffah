@@ -25,7 +25,7 @@
     </div>
 
     <div class="kf-tailoring-grid">
-        <div class="kf-tailoring-card kf-tailoring-card--soon">
+        <a href="{{ route('tailoring.po.create') }}" class="kf-tailoring-card kf-tailoring-card--order">
             <div class="kf-tailoring-card-top">
                 <span class="kf-tailoring-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -40,10 +40,10 @@
                 <p>Kelola pesanan, spesifikasi jahitan, dan target penyelesaian.</p>
             </div>
             <div class="kf-tailoring-card-bottom">
-                <span class="kf-tailoring-status">Segera hadir</span>
+                <span class="kf-tailoring-status kf-tailoring-status--ready">Buat PO Jahit</span>
                 <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
             </div>
-        </div>
+        </a>
 
         <div class="kf-tailoring-card kf-tailoring-card--soon">
             <div class="kf-tailoring-card-top">
