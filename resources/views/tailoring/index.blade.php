@@ -29,10 +29,30 @@
             <div class="kf-tailoring-card-top">
                 <span class="kf-tailoring-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 19h5v-1.2a3.8 3.8 0 00-5.2-3.55M16 19H8m8 0v-1.2a4 4 0 00-8 0V19m8-10a4 4 0 11-8 0 4 4 0 018 0zm5 2.2a3 3 0 10-3-3" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 4l6 4 6-4 3 5-4 2v9H7v-9L3 9l3-5zm3 16v-5h6v5M9 9l3 2 3-2" />
                     </svg>
                 </span>
                 <span class="kf-tailoring-number">01</span>
+            </div>
+            <div class="kf-tailoring-card-copy">
+                <span class="kf-tailoring-label">TAILORING ORDER</span>
+                <h4>PO Jahit</h4>
+                <p>Kelola pesanan, spesifikasi jahitan, dan target penyelesaian.</p>
+            </div>
+            <div class="kf-tailoring-card-bottom">
+                <span class="kf-tailoring-status">Segera hadir</span>
+                <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
+            </div>
+        </div>
+
+        <div class="kf-tailoring-card kf-tailoring-card--soon">
+            <div class="kf-tailoring-card-top">
+                <span class="kf-tailoring-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 19h5v-1.2a3.8 3.8 0 00-5.2-3.55M16 19H8m8 0v-1.2a4 4 0 00-8 0V19m8-10a4 4 0 11-8 0 4 4 0 018 0zm5 2.2a3 3 0 10-3-3" />
+                    </svg>
+                </span>
+                <span class="kf-tailoring-number">02</span>
             </div>
             <div class="kf-tailoring-card-copy">
                 <span class="kf-tailoring-label">CUSTOMER</span>
@@ -52,32 +72,12 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5h16M7 4v3.5m10-3.5v3.5M6 7.5h12l1 12H5l1-12zm3 4h6m-6 3h6" />
                     </svg>
                 </span>
-                <span class="kf-tailoring-number">02</span>
+                <span class="kf-tailoring-number">03</span>
             </div>
             <div class="kf-tailoring-card-copy">
                 <span class="kf-tailoring-label">MEASUREMENT</span>
                 <h4>Data Ukuran</h4>
                 <p>Catat ukuran badan dan simpan riwayat pengukuran pelanggan.</p>
-            </div>
-            <div class="kf-tailoring-card-bottom">
-                <span class="kf-tailoring-status">Segera hadir</span>
-                <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
-            </div>
-        </div>
-
-        <div class="kf-tailoring-card kf-tailoring-card--soon">
-            <div class="kf-tailoring-card-top">
-                <span class="kf-tailoring-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 4l6 4 6-4 3 5-4 2v9H7v-9L3 9l3-5zm3 16v-5h6v5M9 9l3 2 3-2" />
-                    </svg>
-                </span>
-                <span class="kf-tailoring-number">03</span>
-            </div>
-            <div class="kf-tailoring-card-copy">
-                <span class="kf-tailoring-label">TAILORING ORDER</span>
-                <h4>PO Jahit</h4>
-                <p>Kelola pesanan, spesifikasi jahitan, dan target penyelesaian.</p>
             </div>
             <div class="kf-tailoring-card-bottom">
                 <span class="kf-tailoring-status">Segera hadir</span>
