@@ -21,6 +21,7 @@ class LoginController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+        $credentials['is_active'] = 1;
 
         if (Auth::attempt($credentials, $remember))
         {
@@ -31,7 +32,7 @@ class LoginController extends Controller
 
         return back()
             ->withErrors([
-                'email' => 'Email atau kata sandi tidak sesuai.',
+                'email' => 'Email atau kata sandi tidak sesuai, atau akun tidak aktif.',
             ])
             ->onlyInput('email');
     }
