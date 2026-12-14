@@ -7,6 +7,7 @@
 - MySQL.
 - Hosting cPanel dengan File Manager.
 - Tidak mengandalkan SSH, Composer, atau Node.js di server produksi.
+- Database dipasang melalui impor SQL di phpMyAdmin.
 
 ## Tata letak direktori
 
@@ -28,26 +29,30 @@ Simpan source aplikasi di luar `public_html`, misalnya:
     composer.lock
 
 /home/USERNAME/public_html/
-    .htaccess
-    index.php
-    build/
-    css/
-    js/
-    favicon.ico
+    (document root diarahkan ke /home/USERNAME/kaffah-app/public)
 ```
 
-Nama direktori di atas adalah contoh dan harus disesuaikan dengan akun hosting. Document root domain diarahkan ke direktori `public` Laravel (`/home/USERNAME/kaffah-app/public`). Jika cPanel tidak menyediakan pengaturan document root, gunakan konfigurasi subdomain/domain yang mendukung pemetaan tersebut; jangan menyalin seluruh source Laravel ke area publik.
+Nama direktori di atas adalah contoh dan harus disesuaikan dengan akun hosting. Arahkan document root domain ke direktori `public` Laravel. Jangan menyalin seluruh source Laravel ke area publik.
 
-## Proses build dan upload
+## Menyiapkan database
 
-1. Build dependency PHP dan aset frontend dilakukan di GitHub Actions, bukan di hosting.
-2. Paket rilis harus menyertakan `vendor/` dan aset frontend hasil kompilasi.
-3. Upload source aplikasi ke direktori di luar `public_html` melalui cPanel File Manager.
-4. Atur document root domain ke direktori `public` aplikasi.
-5. Buat database dan user MySQL melalui cPanel, lalu berikan hak akses database kepada user tersebut.
-6. Buat `.env` di direktori aplikasi berdasarkan `.env.example`. Isi `APP_KEY`, kredensial MySQL, `APP_URL`, dan konfigurasi produksi. Jangan commit `.env` ke Git.
-7. Pastikan `storage/` dan `bootstrap/cache/` dapat ditulis oleh PHP.
-8. Aktifkan HTTPS dan pastikan `APP_DEBUG=false`.
+1. Buat database MySQL dan user database melalui cPanel.
+2. Berikan hak akses user tersebut ke database.
+3. Buka phpMyAdmin dan pilih database yang baru dibuat.
+4. Gunakan menu **Import**, pilih `database/sql/kaffah.sql`, lalu jalankan impor.
+5. Isi konfigurasi koneksi MySQL pada file `.env` aplikasi.
+
+File SQL adalah cara instalasi struktur database. Tidak perlu menjalankan `php artisan migrate` di hosting. Impor awal sebaiknya dilakukan pada database kosong. Jangan mengimpor ulang ke database produksi yang sudah berisi data.
+
+## Menyiapkan aplikasi
+
+1. Jalankan workflow **Siapkan Kerangka Laravel** pada tab GitHub Actions untuk membuat kerangka Laravel 7 beserta dependency dan aset frontend.
+2. Setelah workflow selesai, unduh source repository sebagai ZIP atau gunakan paket rilis yang disiapkan untuk produksi.
+3. Pastikan paket produksi menyertakan `vendor/` dan aset frontend hasil kompilasi.
+4. Upload source aplikasi ke direktori di luar `public_html` melalui cPanel File Manager.
+5. Buat file `.env` berdasarkan `.env.example`. Isi `APP_KEY`, `APP_URL`, dan kredensial MySQL. Jangan commit `.env` ke Git.
+6. Pastikan `storage/` dan `bootstrap/cache/` dapat ditulis oleh PHP.
+7. Aktifkan HTTPS dan pastikan `APP_DEBUG=false`.
 
 ## Catatan keamanan
 
@@ -55,7 +60,5 @@ Nama direktori di atas adalah contoh dan harus disesuaikan dengan akun hosting. 
 - Jangan menaruh kredensial database di file frontend atau repository.
 - Pertahankan `composer.lock` agar versi dependency produksi konsisten.
 - Pastikan versi setiap dependency tetap kompatibel dengan PHP 7.4.
+- Workflow bootstrap hanya menyiapkan kerangka aplikasi; workflow tersebut belum berarti aplikasi siap produksi atau seluruh fitur bisnis telah selesai.
 
-## Catatan migrasi database
-
-Migrasi Laravel memerlukan eksekusi perintah Artisan. Karena hosting tidak menyediakan SSH, mekanisme migrasi produksi harus disiapkan secara terbatas dan aman sebelum rilis pertama. Jangan membuka endpoint migrasi publik tanpa autentikasi kuat dan pengamanan tambahan.
