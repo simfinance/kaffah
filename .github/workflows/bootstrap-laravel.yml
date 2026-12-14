@@ -26,6 +26,13 @@ jobs:
               with:
                   node-version: '14'
 
+            - name: Cegah bootstrap ulang pada aplikasi yang sudah ada
+              run: |
+                  if [ -f artisan ]; then
+                      echo 'Kerangka Laravel sudah tersedia. Workflow bootstrap tidak boleh dijalankan ulang agar kode aplikasi tidak tertimpa.'
+                      exit 1
+                  fi
+
             - name: Buat proyek Laravel 7
               run: |
                   composer create-project laravel/laravel:^7.0 /tmp/kaffah-app --no-interaction --prefer-dist
