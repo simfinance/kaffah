@@ -27,7 +27,7 @@ class TelegramSettingsController extends Controller
                 $response = $this->telegramRequest('getWebhookInfo');
                 $webhookInfo = $response['result'] ?? null;
             } catch (\Throwable $exception) {
-                $error = $exception->getMessage();
+                $error = 'Tidak dapat menghubungi Telegram API. Periksa koneksi hosting dan konfigurasi bot.';
             }
         }
 
@@ -64,7 +64,7 @@ class TelegramSettingsController extends Controller
                 ->route('settings.telegram')
                 ->with('success', 'Webhook Telegram berhasil didaftarkan.');
         } catch (\Throwable $exception) {
-            return back()->with('error', 'Gagal mendaftarkan webhook: ' . $exception->getMessage());
+            return back()->with('error', 'Gagal mendaftarkan webhook. Periksa konfigurasi bot dan koneksi hosting.');
         }
     }
 
@@ -83,7 +83,7 @@ class TelegramSettingsController extends Controller
                 ->route('settings.telegram')
                 ->with('success', 'Webhook Telegram berhasil dilepas.');
         } catch (\Throwable $exception) {
-            return back()->with('error', 'Gagal melepas webhook: ' . $exception->getMessage());
+            return back()->with('error', 'Gagal melepas webhook. Periksa konfigurasi bot dan koneksi hosting.');
         }
     }
 
