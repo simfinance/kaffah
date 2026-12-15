@@ -13,8 +13,8 @@ Route::get('/katalog', 'CatalogController@fashion')->name('catalog.fashion');
 Route::get('/etalase-buku', 'CatalogController@books')->name('catalog.books');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/masuk', 'Auth\LoginController@showLoginForm')->name('login');
-    Route::post('/masuk', 'Auth\LoginController@login')->name('login.submit');
+    Route::get('/masuk', 'Auth\\LoginController@showLoginForm')->name('login');
+    Route::post('/masuk', 'Auth\\LoginController@login')->name('login.submit');
 });
 
 Route::middleware('auth')->group(function () {
@@ -24,6 +24,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::view('/order', 'orders.index')->name('orders.index');
-    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');\n    Route::get('/setting', 'TelegramSettingsController@index')->name('settings.index');\n    Route::get('/setting/telegram', 'TelegramSettingsController@show')->name('settings.telegram');\n    Route::post('/setting/telegram/webhook', 'TelegramSettingsController@register')->name('settings.telegram.register');\n    Route::post('/setting/telegram/webhook/hapus', 'TelegramSettingsController@remove')->name('settings.telegram.remove');
-    Route::post('/keluar', 'Auth\LoginController@logout')->name('logout');
+    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
+
+    Route::get('/setting', 'TelegramSettingsController@index')->name('settings.index');
+    Route::get('/setting/telegram', 'TelegramSettingsController@show')->name('settings.telegram');
+    Route::post('/setting/telegram/webhook', 'TelegramSettingsController@register')->name('settings.telegram.register');
+    Route::post('/setting/telegram/webhook/hapus', 'TelegramSettingsController@remove')->name('settings.telegram.remove');
+
+    Route::post('/keluar', 'Auth\\LoginController@logout')->name('logout');
 });
