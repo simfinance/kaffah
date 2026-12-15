@@ -95,16 +95,27 @@ class TelegramBotController extends Controller
             return;
         }
 
-        DB::table('telegram_admins')->updateOrInsert(
-            ['telegram_user_id' => $ownerId],
-            [
-                'role' => 'owner',
-                'status' => 'active',
-                'approved_at' => now(),
-                'updated_at' => now(),
-                'created_at' => DB::raw('COALESCE(created_at, NOW())'),
-            ]
-        );
+        $owner = DB::table('telegram_admins')
+            ->where('telegram_user_id', $ownerId)
+            ->first();
+
+        $ownerData = [
+            'role' => 'owner',
+            'status' => 'active',
+            'approved_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        if ($owner) {
+            DB::table('telegram_admins')
+                ->where('telegram_user_id', $ownerId)
+                ->update($ownerData);
+        } else {
+            $ownerData['telegram_user_id'] = $ownerId;
+            $ownerData['created_at'] = now();
+
+            DB::table('telegram_admins')->insert($ownerData);
+        }
     }
 
     private function registerAdmin(array $sender, $chatId, $admin)
