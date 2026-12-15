@@ -161,6 +161,16 @@
                         Pengaturan toko
                     </a>
 
+                    <a
+                        class="kf-row"
+                        :href="config.settingsUrl + '/telegram'"
+                    >
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 4L10 14m11-10l-7 17-4-7-7-4 17-6z"></path>
+                        </svg>
+                        Integrasi Telegram
+                    </a>
+
                     <form method="POST" :action="config.logoutUrl">
                         <input type="hidden" name="_token" :value="config.csrf">
 
