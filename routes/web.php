@@ -24,6 +24,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::view('/order', 'orders.index')->name('orders.index');
-    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
+    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');\n    Route::get('/setting', 'TelegramSettingsController@index')->name('settings.index');\n    Route::get('/setting/telegram', 'TelegramSettingsController@show')->name('settings.telegram');\n    Route::post('/setting/telegram/webhook', 'TelegramSettingsController@register')->name('settings.telegram.register');\n    Route::post('/setting/telegram/webhook/hapus', 'TelegramSettingsController@remove')->name('settings.telegram.remove');
     Route::post('/keluar', 'Auth\LoginController@logout')->name('logout');
 });
