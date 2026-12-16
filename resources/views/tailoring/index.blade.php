@@ -45,7 +45,7 @@
             </div>
         </a>
 
-        <div class="kf-tailoring-card kf-tailoring-card--soon">
+        <a href="{{ route('tailoring.customers.index') }}" class="kf-tailoring-card kf-tailoring-card--order">
             <div class="kf-tailoring-card-top">
                 <span class="kf-tailoring-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -57,13 +57,13 @@
             <div class="kf-tailoring-card-copy">
                 <span class="kf-tailoring-label">CUSTOMER</span>
                 <h4>Data Pelanggan</h4>
-                <p>Kenali pelanggan dan simpan riwayat layanan jahit mereka.</p>
+                <p>Kelola identitas, nomor HP, alamat, dan jumlah PO setiap pelanggan.</p>
             </div>
             <div class="kf-tailoring-card-bottom">
-                <span class="kf-tailoring-status">Segera hadir</span>
+                <span class="kf-tailoring-status kf-tailoring-status--ready">Kelola Pelanggan</span>
                 <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
             </div>
-        </div>
+        </a>
 
         <div class="kf-tailoring-card kf-tailoring-card--soon">
             <div class="kf-tailoring-card-top">
