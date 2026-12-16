@@ -71,7 +71,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                     <label for="price" class="mb-2 block text-sm font-bold text-gray-700">Harga dasar (Rp, opsional)</label>
-                    <input id="price" name="price" type="number" min="0" step="1" value="{{ old('price', $product->price ?? '') }}" placeholder="Kosongkan jika harga belum ditentukan" class="w-full rounded-xl border-gray-300 px-4 py-3 focus:border-yellow-500 focus:ring-yellow-500">
+                    <input id="price" name="price" type="number" min="0" step="1" value="{{ old('price', $product && $product->price > 0 ? $product->price : '') }}" placeholder="Kosongkan jika harga belum ditentukan" class="w-full rounded-xl border-gray-300 px-4 py-3 focus:border-yellow-500 focus:ring-yellow-500">
                     <p class="mt-1 text-xs text-gray-400">Harga kosong atau 0 tidak akan ditampilkan di etalase.</p>
                 </div>
                 <div>
