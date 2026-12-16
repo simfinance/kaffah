@@ -226,7 +226,7 @@ class CatalogController extends Controller
             'category' => $request->input('category'),
             'name' => $request->input('name'),
             'description' => $request->input('description'),
-            'price' => $price === null || $price === '' ? null : $price,
+            'price' => $price === null || $price === '' ? 0 : $price,
             'sort_order' => $request->input('sort_order', 0),
             'is_published' => $request->boolean('is_published'),
             'details' => json_encode($details),
