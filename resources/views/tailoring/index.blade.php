@@ -105,26 +105,6 @@
                 <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
             </div>
         </a>
-
-        <a href="{{ route('orders.index') }}" class="kf-tailoring-card kf-tailoring-card--order">
-            <div class="kf-tailoring-card-top">
-                <span class="kf-tailoring-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 3.5h8l4 4V20H5V3.5h2zm7 0v5h5M8 12h8m-8 3.5h8" />
-                    </svg>
-                </span>
-                <span class="kf-tailoring-number">05</span>
-            </div>
-            <div class="kf-tailoring-card-copy">
-                <span class="kf-tailoring-label">TRANSACTION</span>
-                <h4>Integrasi Order</h4>
-                <p>Lanjutkan ke pusat transaksi untuk pembayaran dan invoice.</p>
-            </div>
-            <div class="kf-tailoring-card-bottom">
-                <span class="kf-tailoring-status kf-tailoring-status--ready">Buka Order</span>
-                <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
-            </div>
-        </a>
     </div>
 
     <p class="kf-tailoring-footnote">
