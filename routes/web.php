@@ -26,6 +26,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/tailoring/pelanggan', 'TailoringCustomerController@store')->name('tailoring.customers.store');
     Route::get('/tailoring/pelanggan/{id}/edit', 'TailoringCustomerController@edit')->name('tailoring.customers.edit');
     Route::put('/tailoring/pelanggan/{id}', 'TailoringCustomerController@update')->name('tailoring.customers.update');
+    Route::get('/tailoring/ukuran', 'TailoringMeasurementController@index')->name('tailoring.measurements.index');
+    Route::get('/tailoring/ukuran/tambah', 'TailoringMeasurementController@create')->name('tailoring.measurements.create');
+    Route::post('/tailoring/ukuran', 'TailoringMeasurementController@store')->name('tailoring.measurements.store');
+    Route::get('/tailoring/ukuran/{id}/edit', 'TailoringMeasurementController@edit')->name('tailoring.measurements.edit');
+    Route::put('/tailoring/ukuran/{id}', 'TailoringMeasurementController@update')->name('tailoring.measurements.update');
     Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::view('/order', 'orders.index')->name('orders.index');
