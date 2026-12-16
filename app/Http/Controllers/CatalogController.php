@@ -16,12 +16,18 @@ class CatalogController extends Controller
             $query->where('catalog_type', $request->get('type'));
         }
 
+        if ($request->filled('category')) {
+            $query->where('category', $request->get('category'));
+        }
+
         if ($request->filled('search')) {
             $search = $request->get('search');
 
             $query->where(function ($builder) use ($search) {
                 $builder->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%');
+                    ->orWhere('product_code', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
+                    ->orWhere('category', 'like', '%' . $search . '%');
             });
         }
 
@@ -30,7 +36,14 @@ class CatalogController extends Controller
             ->orderBy('sort_order')
             ->orderByDesc('created_at')
             ->paginate(12)
-            ->appends($request->only(['type', 'search']));
+            ->appends($request->only(['type', 'category', 'search']));
+
+        $categories = DB::table('products')
+            ->whereNotNull('category')
+            ->where('category', '<>', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
 
         $summary = [
             'all' => DB::table('products')->count(),
@@ -39,7 +52,7 @@ class CatalogController extends Controller
             'published' => DB::table('products')->where('is_published', 1)->count(),
         ];
 
-        return view('admin.catalog.index', compact('products', 'summary'));
+        return view('admin.catalog.index', compact('products', 'summary', 'categories'));
     }
 
     public function create()
@@ -47,6 +60,7 @@ class CatalogController extends Controller
         return view('admin.catalog.form', [
             'product' => null,
             'details' => [],
+            'variants' => [],
         ]);
     }
 
@@ -54,7 +68,13 @@ class CatalogController extends Controller
     {
         $data = $this->validatedData($request);
 
-        DB::table('products')->insert($data);
+        DB::transaction(function () use ($data) {
+            $variants = $data['variants'];
+            unset($data['variants']);
+
+            $productId = DB::table('products')->insertGetId($data);
+            $this->saveVariants($productId, $variants);
+        });
 
         return redirect()
             ->route('admin.catalog.index')
@@ -67,9 +87,21 @@ class CatalogController extends Controller
 
         abort_unless($product, 404);
 
+        $variants = DB::table('product_variants')
+            ->where('product_id', $id)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($variant) {
+                $variant->attributes = json_decode($variant->attributes ?: '{}', true) ?: [];
+
+                return $variant;
+            })
+            ->toArray();
+
         return view('admin.catalog.form', [
             'product' => $product,
             'details' => json_decode($product->details ?: '{}', true) ?: [],
+            'variants' => $variants,
         ]);
     }
 
@@ -81,7 +113,15 @@ class CatalogController extends Controller
 
         $data = $this->validatedData($request, $product);
 
-        DB::table('products')->where('id', $id)->update($data);
+        DB::transaction(function () use ($id, $data) {
+            $variants = $data['variants'];
+            unset($data['variants']);
+
+            DB::table('products')->where('id', $id)->update($data);
+
+            DB::table('product_variants')->where('product_id', $id)->delete();
+            $this->saveVariants($id, $variants);
+        });
 
         return redirect()
             ->route('admin.catalog.index')
@@ -124,8 +164,18 @@ class CatalogController extends Controller
             ->orderByDesc('created_at')
             ->paginate(12);
 
+        $productIds = $products->pluck('id')->all();
+
+        $variants = DB::table('product_variants')
+            ->whereIn('product_id', $productIds)
+            ->where('is_active', 1)
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy('product_id');
+
         return view('catalog.index', [
             'products' => $products,
+            'variantsByProduct' => $variants,
             'heading' => $heading,
             'description' => $description,
             'catalogType' => $type,
@@ -136,13 +186,22 @@ class CatalogController extends Controller
     {
         $request->validate([
             'catalog_type' => 'required|in:fashion,book',
+            'product_code' => 'nullable|string|max:50',
+            'category' => 'nullable|string|max:100',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'sort_order' => 'nullable|integer|min:0',
             'is_published' => 'nullable|boolean',
             'details' => 'nullable|array',
-            'details.*' => 'nullable|string|max:255',
+            'details.*' => 'nullable|string|max:1000',
+            'variants' => 'nullable|array',
+            'variants.*.label' => 'nullable|string|max:150',
+            'variants.*.color' => 'nullable|string|max:100',
+            'variants.*.material' => 'nullable|string|max:150',
+            'variants.*.size' => 'nullable|string|max:100',
+            'variants.*.model' => 'nullable|string|max:150',
+            'variants.*.price' => 'nullable|numeric|min:0',
             'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
@@ -150,15 +209,29 @@ class CatalogController extends Controller
             return $value !== null && trim($value) !== '';
         });
 
+        $variants = collect($request->input('variants', []))
+            ->filter(function ($variant) {
+                return collect($variant)->contains(function ($value) {
+                    return $value !== null && trim((string) $value) !== '';
+                });
+            })
+            ->values()
+            ->all();
+
+        $price = $request->input('price');
+
         $data = [
             'catalog_type' => $request->input('catalog_type'),
+            'product_code' => $request->input('product_code'),
+            'category' => $request->input('category'),
             'name' => $request->input('name'),
             'description' => $request->input('description'),
-            'price' => $request->input('price'),
+            'price' => $price === null || $price === '' ? null : $price,
             'sort_order' => $request->input('sort_order', 0),
             'is_published' => $request->boolean('is_published'),
             'details' => json_encode($details),
             'updated_at' => now(),
+            'variants' => $variants,
         ];
 
         if ($request->hasFile('cover_image')) {
@@ -174,5 +247,32 @@ class CatalogController extends Controller
         }
 
         return $data;
+    }
+
+    private function saveVariants($productId, array $variants)
+    {
+        foreach ($variants as $index => $variant) {
+            $attributes = array_filter([
+                'color' => $variant['color'] ?? null,
+                'material' => $variant['material'] ?? null,
+                'size' => $variant['size'] ?? null,
+                'model' => $variant['model'] ?? null,
+            ], function ($value) {
+                return $value !== null && trim($value) !== '';
+            });
+
+            $price = $variant['price'] ?? null;
+
+            DB::table('product_variants')->insert([
+                'product_id' => $productId,
+                'label' => $variant['label'] ?? null,
+                'attributes' => json_encode($attributes),
+                'price' => $price === '' ? null : $price,
+                'sort_order' => $index,
+                'is_active' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 }

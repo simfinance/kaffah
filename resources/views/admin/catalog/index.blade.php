@@ -7,7 +7,7 @@
 <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-sm text-gray-500">Kelola seluruh produk fashion dan buku dari satu katalog.</p>
+            <p class="text-sm text-gray-500">Kelola produk fashion dan buku beserta kategori serta variasinya.</p>
             <h2 class="mt-1 text-2xl font-bold text-gray-900">Semua produk</h2>
         </div>
         <a href="{{ route('admin.catalog.create') }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700">
@@ -17,15 +17,7 @@
     </div>
 
     @if (session('success'))
-        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            Periksa kembali data produk yang dimasukkan.
-        </div>
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">{{ session('success') }}</div>
     @endif
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -42,25 +34,20 @@
         @endforeach
     </div>
 
-    <form method="GET" action="{{ route('admin.catalog.index') }}" class="flex flex-col sm:flex-row gap-3">
-        <input
-            type="search"
-            name="search"
-            value="{{ request('search') }}"
-            placeholder="Cari nama atau deskripsi produk..."
-            class="w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500"
-        >
-        <select
-            name="type"
-            class="rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500"
-        >
+    <form method="GET" action="{{ route('admin.catalog.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama, kode, deskripsi..." class="sm:col-span-2 w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500">
+        <select name="type" class="rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500">
             <option value="">Semua jenis</option>
             <option value="fashion" {{ request('type') === 'fashion' ? 'selected' : '' }}>Fashion</option>
             <option value="book" {{ request('type') === 'book' ? 'selected' : '' }}>Buku</option>
         </select>
-        <button type="submit" class="rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50">
-            Terapkan
-        </button>
+        <select name="category" class="rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500">
+            <option value="">Semua kategori</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category }}" {{ request('category') === $category ? 'selected' : '' }}>{{ $category }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="sm:col-span-4 rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50">Terapkan Filter</button>
     </form>
 
     <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -69,7 +56,7 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-gray-500">Produk</th>
-                        <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-gray-500">Jenis</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-gray-500">Kategori</th>
                         <th class="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-gray-500">Harga</th>
                         <th class="px-5 py-4 text-center text-xs font-bold uppercase tracking-wide text-gray-500">Status</th>
                         <th class="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-gray-500">Aksi</th>
@@ -83,21 +70,24 @@
                                     @if ($product->cover_image)
                                         <img src="{{ asset('storage/' . $product->cover_image) }}" alt="" class="h-12 w-12 rounded-lg object-cover bg-gray-100">
                                     @else
-                                        <div class="h-12 w-12 rounded-lg bg-yellow-50 flex items-center justify-center text-xs font-bold text-yellow-700">
-                                            {{ $product->catalog_type === 'book' ? 'BUKU' : 'PRODUK' }}
-                                        </div>
+                                        <div class="h-12 w-12 rounded-lg bg-yellow-50 flex items-center justify-center text-xs font-bold text-yellow-700">{{ $product->catalog_type === 'book' ? 'BUKU' : 'PRODUK' }}</div>
                                     @endif
                                     <div>
                                         <p class="font-bold text-gray-900">{{ $product->name }}</p>
-                                        <p class="mt-1 text-xs text-gray-400">Urutan {{ $product->sort_order }}</p>
+                                        <p class="mt-1 text-xs text-gray-400">{{ $product->product_code ?: 'Tanpa kode' }} · Urutan {{ $product->sort_order }}</p>
                                     </div>
                                 </div>
                             </td>
                             <td class="px-5 py-4 text-sm text-gray-600">
-                                {{ $product->catalog_type === 'book' ? 'Buku' : 'Fashion' }}
+                                <p>{{ $product->category ?: ($product->catalog_type === 'book' ? 'Buku' : 'Fashion') }}</p>
+                                <p class="mt-1 text-xs text-gray-400">{{ $product->catalog_type === 'book' ? 'Buku' : 'Fashion' }}</p>
                             </td>
                             <td class="px-5 py-4 text-right text-sm font-bold text-gray-900 whitespace-nowrap">
-                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                                @if ($product->price > 0)
+                                    Rp {{ number_format($product->price, 0, ',', '.') }}
+                                @else
+                                    <span class="font-normal text-gray-400">Belum ditentukan</span>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-center">
                                 @if ($product->is_published)
@@ -128,9 +118,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="border-t border-gray-100 px-5 py-4">
-            {{ $products->links() }}
-        </div>
+        <div class="border-t border-gray-100 px-5 py-4">{{ $products->links() }}</div>
     </div>
 </div>
 @endsection
