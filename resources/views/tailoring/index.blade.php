@@ -85,7 +85,7 @@
             </div>
         </a>
 
-        <div class="kf-tailoring-card kf-tailoring-card--soon">
+        <a href="{{ route('tailoring.production.index') }}" class="kf-tailoring-card kf-tailoring-card--order">
             <div class="kf-tailoring-card-top">
                 <span class="kf-tailoring-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -101,10 +101,10 @@
                 <p>Pantau progres setiap pesanan hingga selesai dan diserahkan.</p>
             </div>
             <div class="kf-tailoring-card-bottom">
-                <span class="kf-tailoring-status">Segera hadir</span>
+                <span class="kf-tailoring-status kf-tailoring-status--ready">Pantau Pengerjaan</span>
                 <span class="kf-tailoring-arrow" aria-hidden="true">↗</span>
             </div>
-        </div>
+        </a>
 
         <a href="{{ route('orders.index') }}" class="kf-tailoring-card kf-tailoring-card--order">
             <div class="kf-tailoring-card-top">
