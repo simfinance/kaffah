@@ -4,18 +4,133 @@
 @section('page-heading', 'Katalog')
 
 @section('content')
-<div class="mb-8">
-    <p class="text-sm text-gray-500">Kelola katalog produk fashion Kaffah Store. Buku tetap ditampilkan melalui etalase publik tersendiri.</p>
-</div>
-
-<div class="bg-white rounded-2xl border border-gray-200 p-8 sm:p-10 text-center shadow-sm">
-    <div class="w-14 h-14 mx-auto rounded-2xl bg-yellow-50 text-yellow-700 flex items-center justify-center">
-        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" />
-        </svg>
+<div class="space-y-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm text-gray-500">Kelola seluruh produk fashion dan buku dari satu katalog.</p>
+            <h2 class="mt-1 text-2xl font-bold text-gray-900">Semua produk</h2>
+        </div>
+        <a href="{{ route('admin.catalog.create') }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700">
+            <span class="mr-2 text-lg leading-none">+</span>
+            Tambah Produk
+        </a>
     </div>
-    <h2 class="mt-5 text-xl font-bold text-gray-900">Katalog produk fashion</h2>
-    <p class="mt-2 max-w-lg mx-auto text-sm leading-relaxed text-gray-500">Halaman pengelolaan produk fashion akan disiapkan pada tahap berikutnya. Tidak ada pengelolaan stok dalam modul ini.</p>
-    <span class="inline-flex mt-6 px-4 py-2 rounded-full bg-yellow-50 text-yellow-800 text-xs font-bold">Kerangka halaman siap</span>
+
+    @if (session('success'))
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            Periksa kembali data produk yang dimasukkan.
+        </div>
+    @endif
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        @foreach ([
+            ['label' => 'Semua Produk', 'value' => $summary['all']],
+            ['label' => 'Fashion', 'value' => $summary['fashion']],
+            ['label' => 'Buku', 'value' => $summary['book']],
+            ['label' => 'Ditayangkan', 'value' => $summary['published']],
+        ] as $item)
+            <div class="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ $item['label'] }}</p>
+                <p class="mt-2 text-2xl font-extrabold text-gray-900">{{ number_format($item['value']) }}</p>
+            </div>
+        @endforeach
+    </div>
+
+    <form method="GET" action="{{ route('admin.catalog.index') }}" class="flex flex-col sm:flex-row gap-3">
+        <input
+            type="search"
+            name="search"
+            value="{{ request('search') }}"
+            placeholder="Cari nama atau deskripsi produk..."
+            class="w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500"
+        >
+        <select
+            name="type"
+            class="rounded-xl border-gray-300 bg-white px-4 py-3 text-sm focus:border-yellow-500 focus:ring-yellow-500"
+        >
+            <option value="">Semua jenis</option>
+            <option value="fashion" {{ request('type') === 'fashion' ? 'selected' : '' }}>Fashion</option>
+            <option value="book" {{ request('type') === 'book' ? 'selected' : '' }}>Buku</option>
+        </select>
+        <button type="submit" class="rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50">
+            Terapkan
+        </button>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-100">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-gray-500">Produk</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-gray-500">Jenis</th>
+                        <th class="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-gray-500">Harga</th>
+                        <th class="px-5 py-4 text-center text-xs font-bold uppercase tracking-wide text-gray-500">Status</th>
+                        <th class="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-gray-500">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse ($products as $product)
+                        <tr>
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3 min-w-56">
+                                    @if ($product->cover_image)
+                                        <img src="{{ asset('storage/' . $product->cover_image) }}" alt="" class="h-12 w-12 rounded-lg object-cover bg-gray-100">
+                                    @else
+                                        <div class="h-12 w-12 rounded-lg bg-yellow-50 flex items-center justify-center text-xs font-bold text-yellow-700">
+                                            {{ $product->catalog_type === 'book' ? 'BUKU' : 'PRODUK' }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <p class="font-bold text-gray-900">{{ $product->name }}</p>
+                                        <p class="mt-1 text-xs text-gray-400">Urutan {{ $product->sort_order }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4 text-sm text-gray-600">
+                                {{ $product->catalog_type === 'book' ? 'Buku' : 'Fashion' }}
+                            </td>
+                            <td class="px-5 py-4 text-right text-sm font-bold text-gray-900 whitespace-nowrap">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </td>
+                            <td class="px-5 py-4 text-center">
+                                @if ($product->is_published)
+                                    <span class="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">Tayang</span>
+                                @else
+                                    <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-500">Draft</span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4">
+                                <div class="flex items-center justify-end gap-3">
+                                    <a href="{{ route('admin.catalog.edit', $product->id) }}" class="text-sm font-bold text-yellow-700 hover:text-yellow-900">Edit</a>
+                                    <form method="POST" action="{{ route('admin.catalog.destroy', $product->id) }}" onsubmit="return confirm('Hapus produk ini dari katalog?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-sm font-bold text-red-600 hover:text-red-800">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-14 text-center">
+                                <p class="font-bold text-gray-700">Belum ada produk di katalog.</p>
+                                <p class="mt-1 text-sm text-gray-500">Tambahkan produk fashion atau buku untuk mulai mengisi etalase.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t border-gray-100 px-5 py-4">
+            {{ $products->links() }}
+        </div>
+    </div>
 </div>
 @endsection

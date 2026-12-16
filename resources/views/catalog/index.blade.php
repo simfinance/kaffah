@@ -12,6 +12,9 @@
 
     <div class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         @forelse ($products as $product)
+            @php
+                $details = json_decode($product->details ?: '{}', true) ?: [];
+            @endphp
             <article class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 @if ($product->cover_image)
                     <img src="{{ asset('storage/' . $product->cover_image) }}" alt="{{ $product->name }}" class="w-full h-52 object-cover">
@@ -24,6 +27,13 @@
                     <h2 class="font-semibold text-gray-900">{{ $product->name }}</h2>
                     @if ($product->description)
                         <p class="mt-2 text-sm text-gray-500">{{ \Illuminate\Support\Str::limit(strip_tags($product->description), 90) }}</p>
+                    @endif
+                    @if ($catalogType === 'book' && !empty($details['author']))
+                        <p class="mt-2 text-xs text-gray-500">Penulis: {{ $details['author'] }}</p>
+                    @elseif ($catalogType === 'fashion')
+                        <p class="mt-2 text-xs text-gray-500">
+                            {{ collect([$details['material'] ?? null, $details['color'] ?? null, $details['size'] ?? null])->filter()->implode(' · ') }}
+                        </p>
                     @endif
                     <p class="mt-3 text-lg font-extrabold text-yellow-700">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                 </div>

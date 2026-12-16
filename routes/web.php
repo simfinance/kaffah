@@ -36,7 +36,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/tailoring/status-pengerjaan', 'TailoringProductionController@index')->name('tailoring.production.index');
     Route::put('/tailoring/status-pengerjaan/{id}', 'TailoringProductionController@update')->name('tailoring.production.update');
     Route::view('/order', 'orders.index')->name('orders.index');
-    Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
+
+    Route::get('/pengelolaan-katalog', 'CatalogController@index')->name('admin.catalog.index');
+    Route::get('/pengelolaan-katalog/tambah', 'CatalogController@create')->name('admin.catalog.create');
+    Route::post('/pengelolaan-katalog', 'CatalogController@store')->name('admin.catalog.store');
+    Route::get('/pengelolaan-katalog/{id}/edit', 'CatalogController@edit')->name('admin.catalog.edit');
+    Route::put('/pengelolaan-katalog/{id}', 'CatalogController@update')->name('admin.catalog.update');
+    Route::delete('/pengelolaan-katalog/{id}', 'CatalogController@destroy')->name('admin.catalog.destroy');
 
     Route::get('/setting', 'TelegramSettingsController@index')->name('settings.index');
     Route::get('/setting/telegram', 'TelegramSettingsController@show')->name('settings.telegram');
