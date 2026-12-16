@@ -10,7 +10,7 @@ class DashboardController extends Controller
     {
         $summary = [
             'tailoring_active' => DB::table('tailoring_orders')
-                ->whereNotIn('status', ['delivered', 'cancelled'])
+                ->whereNotIn('status', ['Selesai', 'Dibatalkan', 'delivered', 'cancelled'])
                 ->count(),
             'orders_today' => DB::table('orders')
                 ->whereDate('order_date', today())
