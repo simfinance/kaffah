@@ -20,7 +20,7 @@ Dokumen ini menjadi titik lanjut untuk percakapan Telegram berikutnya. Tidak per
 ## 2. Stack dan pola implementasi
 
 - Laravel 7, PHP 7.4, MySQL.
-- HTTP Telegram Bot API menggunakan `GuzzleHttp\\Client` yang sudah tersedia pada dependency aplikasi.
+- HTTP Telegram Bot API menggunakan `GuzzleHttp\Client` yang sudah tersedia pada dependency aplikasi.
 - Konfigurasi rahasia dibaca melalui `config/services.php`, tidak ditulis ke source code.
 - Endpoint webhook berada di `routes/api.php`, sehingga tidak terkena CSRF web middleware.
 - Webhook diverifikasi menggunakan header `X-Telegram-Bot-Api-Secret-Token`.
