@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', 'DashboardController@index')->name('dashboard');
     Route::view('/tailoring', 'tailoring.index')->name('tailoring.index');
-    Route::get('/tailoring/po-jahit', 'TailoringOrderController@create')->name('tailoring.po.create');
+    Route::get('/tailoring/po-jahit', 'TailoringOrderController@create')->name('tailoring.po.create');\n    Route::get('/tailoring/pelanggan', 'TailoringCustomerController@index')->name('tailoring.customers.index');\n    Route::get('/tailoring/pelanggan/tambah', 'TailoringCustomerController@create')->name('tailoring.customers.create');\n    Route::post('/tailoring/pelanggan', 'TailoringCustomerController@store')->name('tailoring.customers.store');\n    Route::get('/tailoring/pelanggan/{id}/edit', 'TailoringCustomerController@edit')->name('tailoring.customers.edit');\n    Route::put('/tailoring/pelanggan/{id}', 'TailoringCustomerController@update')->name('tailoring.customers.update');
     Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::view('/order', 'orders.index')->name('orders.index');
