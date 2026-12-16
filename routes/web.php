@@ -33,6 +33,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/tailoring/ukuran/{id}', 'TailoringMeasurementController@update')->name('tailoring.measurements.update');
     Route::post('/tailoring/po-jahit', 'TailoringOrderController@store')->name('tailoring.po.store');
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
+    Route::get('/tailoring/status-pengerjaan', 'TailoringProductionController@index')->name('tailoring.production.index');
+    Route::put('/tailoring/status-pengerjaan/{id}', 'TailoringProductionController@update')->name('tailoring.production.update');
     Route::view('/order', 'orders.index')->name('orders.index');
     Route::view('/pengelolaan-katalog', 'admin.catalog.index')->name('admin.catalog.index');
 
