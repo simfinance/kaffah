@@ -79,17 +79,22 @@ class TailoringProductionController extends Controller
             'status' => 'required|in:' . implode(',', $this->statuses),
         ]);
 
-        $updated = DB::table('tailoring_orders')
+        $exists = DB::table('tailoring_orders')->where('id', $id)->exists();
+
+        abort_unless($exists, 404);
+
+        DB::table('tailoring_orders')
             ->where('id', $id)
             ->update([
                 'status' => $validated['status'],
                 'updated_at' => now(),
             ]);
 
-        abort_unless($updated, 404);
-
         return redirect()
-            ->route('tailoring.production.index', $request->only('q', 'status_filter'))
+            ->route('tailoring.production.index', [
+                'q' => $request->input('q'),
+                'status' => $request->input('status_filter'),
+            ])
             ->with('success', 'Status pengerjaan berhasil diperbarui.');
     }
 }
