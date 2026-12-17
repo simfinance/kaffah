@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Seeder;
 
+require_once __DIR__ . '/ExpeditionSeeder.php';
+
 class DatabaseSeeder extends Seeder
 {
     /**

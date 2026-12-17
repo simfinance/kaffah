@@ -117,7 +117,9 @@
                 </div>
             </form>
 
-            <form id="delete-bank-{{ $account->id }}" method="POST" action="{{ route('settings.bank.destroy', $account->id) }}" onsubmit="return confirm('Hapus rekening ' + @json($account->bank_name) + '?')">
+            <form id="delete-bank-{{ $account->id }}" method="POST" action="{{ route('settings.bank.destroy', $account->id) }}" data-confirm="{{ 'Hapus rekening ' . $account->bank_name . '?' }}"
+                data-confirm-title="Hapus rekening bank?"
+                data-confirm-button="Ya, hapus">
                 @csrf
                 @method('DELETE')
             </form>

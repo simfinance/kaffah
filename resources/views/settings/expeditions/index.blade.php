@@ -87,7 +87,9 @@
                 </div>
             </form>
 
-            <form id="delete-expedition-{{ $expedition->id }}" method="POST" action="{{ route('settings.expeditions.destroy', $expedition->id) }}" onsubmit="return confirm('Hapus ekspedisi ' + @json($expedition->name) + '?')">
+            <form id="delete-expedition-{{ $expedition->id }}" method="POST" action="{{ route('settings.expeditions.destroy', $expedition->id) }}" data-confirm="{{ 'Hapus ekspedisi ' . $expedition->name . '?' }}"
+                data-confirm-title="Hapus ekspedisi?"
+                data-confirm-button="Ya, hapus">
                 @csrf
                 @method('DELETE')
             </form>

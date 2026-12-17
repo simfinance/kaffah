@@ -56,6 +56,38 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .swal2-popup {
+            border-radius: 24px !important;
+            font-family: var(--kf-sans, system-ui, sans-serif) !important;
+        }
+
+        .swal2-title {
+            color: #242018 !important;
+            font-family: var(--kf-serif, Georgia, serif) !important;
+            font-size: 28px !important;
+        }
+
+        .swal2-html-container {
+            color: #756e60 !important;
+            font-size: 14px !important;
+        }
+
+        .swal2-confirm {
+            border-radius: 12px !important;
+            background: linear-gradient(135deg, #f1d27c, #c99a35) !important;
+            color: #211b10 !important;
+            font-weight: 800 !important;
+        }
+
+        .swal2-cancel {
+            border-radius: 12px !important;
+            background: #eeeae1 !important;
+            color: #4b463c !important;
+            font-weight: 700 !important;
+        }
+    </style>
     <style>
         :root {
             --kf-black: #0b0a08;
@@ -386,6 +418,57 @@
         window.kfData = {!! json_encode($kfData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     </script>
     <script src="{{ mix('js/app.js') }}"></script>
+    <script>
+        (function ()
+        {
+            if (!window.Swal)
+            {
+                return;
+            }
+
+            window.alert = function (message)
+            {
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian',
+                    text: String(message),
+                    confirmButtonText: 'Mengerti',
+                    heightAuto: false
+                });
+            };
+
+            document.addEventListener('submit', function (event)
+            {
+                var form = event.target.closest('form[data-confirm]');
+
+                if (!form || form.dataset.confirmed === 'true')
+                {
+                    return;
+                }
+
+                event.preventDefault();
+
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: form.dataset.confirmTitle || 'Konfirmasi tindakan',
+                    text: form.dataset.confirm,
+                    showCancelButton: true,
+                    confirmButtonText: form.dataset.confirmButton || 'Ya, lanjutkan',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    focusCancel: true,
+                    heightAuto: false
+                }).then(function (result)
+                {
+                    if (result.isConfirmed)
+                    {
+                        form.dataset.confirmed = 'true';
+                        form.submit();
+                    }
+                });
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
