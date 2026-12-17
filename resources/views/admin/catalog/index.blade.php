@@ -403,7 +403,18 @@
                 .catch(function (error)
                 {
                     if (error.name === 'AbortError') { return; }
-                    window.location.href = url;
+                    let message = results.querySelector('[data-search-error]');
+
+                    if (!message)
+                    {
+                        message = document.createElement('p');
+                        message.setAttribute('data-search-error', '');
+                        message.setAttribute('role', 'alert');
+                        message.className = 'cg-count';
+                        results.prepend(message);
+                    }
+
+                    message.textContent = 'Pencarian gagal dimuat. Periksa koneksi lalu coba lagi.';
                 })
                 .finally(function ()
                 {

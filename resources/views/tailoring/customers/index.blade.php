@@ -368,7 +368,7 @@
     }
 </style>
 
-<div class="customer-page">
+<div class="customer-page" id="customer-page">
     <div class="customer-intro">
         <div>
             <p class="customer-crumb">Tailoring / Customer</p>
@@ -471,3 +471,178 @@
     </section>
 </div>
 @endsection
+
+<script>
+    (function ()
+    {
+        const root = document.querySelector('#customer-page');
+        const formSelector = '.customer-search';
+        const resultSelector = '.customer-card';
+        const inputSelector = '.customer-search input[name=q]';
+        let timer = null;
+        let controller = null;
+
+        if (!root)
+        {
+            return;
+        }
+
+        function buildUrl(form)
+        {
+            const params = new URLSearchParams(new FormData(form));
+            const query = params.toString();
+
+            return form.action + (query ? '?' + query : '');
+        }
+
+        function load(url, focusSearch)
+        {
+            if (controller)
+            {
+                controller.abort();
+            }
+
+            const current = controller = new AbortController();
+            const result = root.querySelector(resultSelector);
+
+            if (!result)
+            {
+                return;
+            }
+
+            result.setAttribute('aria-busy', 'true');
+
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'text/html'
+                },
+                credentials: 'same-origin',
+                signal: current.signal
+            })
+                .then(function (response)
+                {
+                    if (!response.ok)
+                    {
+                        throw new Error('HTTP ' + response.status);
+                    }
+
+                    return response.text();
+                })
+                .then(function (html)
+                {
+                    const documentResult = new DOMParser().parseFromString(html, 'text/html');
+                    const nextResult = documentResult.querySelector(resultSelector);
+
+                    if (!nextResult)
+                    {
+                        throw new Error('Bagian hasil pencarian tidak ditemukan.');
+                    }
+
+                    result.innerHTML = nextResult.innerHTML;
+                    history.replaceState(null, '', url);
+
+                    if (focusSearch)
+                    {
+                        const input = root.querySelector(inputSelector);
+
+                        if (input)
+                        {
+                            input.focus();
+                            input.setSelectionRange(input.value.length, input.value.length);
+                        }
+                    }
+                })
+                .catch(function (error)
+                {
+                    if (error.name === 'AbortError')
+                    {
+                        return;
+                    }
+
+                    let message = result.querySelector('[data-search-error]');
+
+                    if (!message)
+                    {
+                        message = document.createElement('p');
+                        message.setAttribute('data-search-error', '');
+                        message.setAttribute('role', 'alert');
+                        message.className = 'text-sm text-red-700 px-4 py-3';
+                        result.prepend(message);
+                    }
+
+                    message.textContent = 'Pencarian gagal dimuat. Periksa koneksi lalu coba lagi.';
+                })
+                .finally(function ()
+                {
+                    if (controller === current)
+                    {
+                        result.removeAttribute('aria-busy');
+                    }
+                });
+        }
+
+        root.addEventListener('submit', function (event)
+        {
+            const form = event.target.closest(formSelector);
+
+            if (!form)
+            {
+                return;
+            }
+
+            event.preventDefault();
+            load(buildUrl(form), true);
+        });
+
+        root.addEventListener('input', function (event)
+        {
+            if (!event.target.matches(inputSelector))
+            {
+                return;
+            }
+
+            const form = event.target.closest(formSelector);
+
+            if (!form)
+            {
+                return;
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(function ()
+            {
+                load(buildUrl(form), true);
+            }, 300);
+        });
+
+        root.addEventListener('click', function (event)
+        {
+            const link = event.target.closest(resultSelector + ' .pagination a[href], ' + resultSelector + ' nav a[href]');
+
+            if (!link)
+            {
+                return;
+            }
+
+            event.preventDefault();
+            load(link.href, false);
+        });
+
+        root.addEventListener('click', function (event)
+        {
+            const clearLink = event.target.closest(resultSelector + ' a.mz-clear, ' + resultSelector + ' a[href$="measurements"]');
+
+            if (!clearLink)
+            {
+                return;
+            }
+
+            if (clearLink.closest(resultSelector))
+            {
+                event.preventDefault();
+                load(clearLink.href, true);
+            }
+        });
+    })();
+</script>

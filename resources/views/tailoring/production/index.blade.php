@@ -482,7 +482,8 @@
         </div>
     </form>
 
-    <div>
+    <div id="sp-results">
+        <div>
         @forelse ($orders as $order)
             @php
                 $isClosed = in_array($order->status, ['Selesai', 'Dibatalkan'], true);
@@ -552,6 +553,127 @@
 
     <div>
         {{ $orders->links() }}
+        </div>
     </div>
 </div>
+<script>
+    (function ()
+    {
+        const root = document.querySelector(".sp-page");
+        const form = document.querySelector(".sp-filter");
+        const results = document.getElementById("sp-results");
+        const searchInput = form ? form.querySelector("input[name=q]") : null;
+        const statusInput = form ? form.querySelector("select[name=status]") : null;
+        let timer = null;
+        let controller = null;
+
+        if (!root || !form || !results)
+        {
+            return;
+        }
+
+        function load(url)
+        {
+            if (controller)
+            {
+                controller.abort();
+            }
+
+            const current = controller = new AbortController();
+            results.setAttribute("aria-busy", "true");
+
+            fetch(url, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html"
+                },
+                credentials: "same-origin",
+                signal: current.signal
+            })
+                .then(function (response)
+                {
+                    if (!response.ok)
+                    {
+                        throw new Error("HTTP " + response.status);
+                    }
+
+                    return response.text();
+                })
+                .then(function (html)
+                {
+                    const parsed = new DOMParser().parseFromString(html, "text/html");
+                    const next = parsed.getElementById("sp-results");
+
+                    if (!next)
+                    {
+                        throw new Error("Hasil pencarian tidak ditemukan.");
+                    }
+
+                    results.innerHTML = next.innerHTML;
+                    history.replaceState(null, "", url);
+                })
+                .catch(function (error)
+                {
+                    if (error.name === "AbortError")
+                    {
+                        return;
+                    }
+
+                    let message = results.querySelector("[data-search-error]");
+
+                    if (!message)
+                    {
+                        message = document.createElement("p");
+                        message.setAttribute("data-search-error", "");
+                        message.setAttribute("role", "alert");
+                        message.className = "sp-alert bad";
+                        results.prepend(message);
+                    }
+
+                    message.textContent = "Pencarian gagal dimuat. Periksa koneksi lalu coba lagi.";
+                })
+                .finally(function ()
+                {
+                    if (controller === current)
+                    {
+                        results.removeAttribute("aria-busy");
+                    }
+                });
+        }
+
+        function applyFilters()
+        {
+            const params = new URLSearchParams(new FormData(form));
+            const query = params.toString();
+            load(form.action + (query ? "?" + query : ""));
+        }
+
+        form.addEventListener("submit", function (event)
+        {
+            event.preventDefault();
+            applyFilters();
+        });
+
+        searchInput.addEventListener("input", function ()
+        {
+            clearTimeout(timer);
+            timer = setTimeout(applyFilters, 300);
+        });
+
+        statusInput.addEventListener("change", applyFilters);
+
+        root.addEventListener("click", function (event)
+        {
+            const link = event.target.closest("#sp-results .pagination a[href], #sp-results nav a[href]");
+
+            if (!link)
+            {
+                return;
+            }
+
+            event.preventDefault();
+            load(link.href);
+        });
+    })();
+</script>
 @endsection
