@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\TailoringOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,7 +36,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/tailoring/customer-suggestions', 'TailoringOrderController@customerSuggestions')->name('tailoring.customers.suggestions');
     Route::get('/tailoring/status-pengerjaan', 'TailoringProductionController@index')->name('tailoring.production.index');
     Route::put('/tailoring/status-pengerjaan/{id}', 'TailoringProductionController@update')->name('tailoring.production.update');
-    Route::view('/order', 'orders.index')->name('orders.index');
+
+    Route::get('/order', 'OrderController@index')->name('orders.index');
+    Route::get('/order/buku', 'OrderController@createBook')->name('orders.books.create');
+    Route::post('/order/buku', 'OrderController@storeBook')->name('orders.books.store');
+    Route::get('/order/invoice', 'OrderController@invoices')->name('orders.invoices.index');
+    Route::get('/order/invoice/{id}', 'OrderController@invoice')->name('orders.invoices.show');
 
     Route::get('/pengelolaan-katalog', 'CatalogController@index')->name('admin.catalog.index');
     Route::get('/pengelolaan-katalog/tambah', 'CatalogController@create')->name('admin.catalog.create');

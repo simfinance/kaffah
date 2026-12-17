@@ -1,0 +1,392 @@
+@extends('layouts.admin')
+
+@section('title', 'Invoice ' . $order->order_number)
+@section('page-heading', 'Invoice')
+
+@section('content')
+<div class="iv-page">
+    @if (session('success'))
+        <div class="iv-success">{{ session('success') }}</div>
+    @endif
+
+    <div class="iv-toolbar">
+        <a href="{{ route('orders.invoices.index') }}" class="iv-back">← Daftar Invoice</a>
+        <button type="button" id="iv-download" class="iv-download">Unduh Invoice <span>↓</span></button>
+    </div>
+
+    <section id="iv-content" class="iv-paper">
+        <header class="iv-brand">
+            <img src="{{ asset('images/kaffah_hijab.png') }}" alt="Kaffah Hijab">
+            <div>
+                <span>KAFFAH STORE</span>
+                <small>BE A KAFFAH MOSLEM</small>
+            </div>
+        </header>
+
+        <div class="iv-rule"></div>
+
+        <div class="iv-meta">
+            <div>
+                <strong>Order ID #{{ $order->id }}</strong>
+                <span>Tanggal Invoice {{ \Carbon\Carbon::parse($order->order_date)->format('d/m/Y') }}</span>
+                <span>Invoice #{{ $order->order_number }}</span>
+            </div>
+            <address>
+                <strong>{{ $order->customer_name ?: 'Pelanggan' }}</strong>
+                <span>{{ $order->customer_address ?: 'Alamat tidak tersedia' }}</span>
+                <span>{{ $order->customer_phone ?: 'Nomor telepon tidak tersedia' }}</span>
+            </address>
+        </div>
+
+        <div class="iv-table-wrap">
+            <table class="iv-table">
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Kode</th>
+                        <th class="iv-right">Harga</th>
+                        <th class="iv-center">Qty</th>
+                        <th class="iv-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($items as $item)
+                        <tr>
+                            <td><strong>{{ $item->product_name }}</strong></td>
+                            <td>{{ $item->product_code ?: '—' }}</td>
+                            <td class="iv-right">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
+                            <td class="iv-center">{{ number_format($item->qty, 0, ',', '.') }}</td>
+                            <td class="iv-right">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="iv-summary">
+            <div class="iv-payment">
+                <strong>Informasi Pembayaran</strong>
+                <p>Silakan konfirmasi metode pembayaran kepada admin Kaffah Store dengan menyertakan nomor invoice.</p>
+            </div>
+            <div class="iv-total">
+                <div><span>Total Order</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
+                <div class="iv-grand"><span>Total Tagihan</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
+            </div>
+        </div>
+
+        <footer class="iv-footer">
+            <span>Terima kasih telah berbelanja di Kaffah Store.</span>
+            <small>{{ $order->order_number }} · Kaffah Store</small>
+        </footer>
+    </section>
+</div>
+
+<style>
+    .iv-page {
+        max-width: 920px;
+        margin: 0 auto;
+        color: #211d15;
+        font-family: var(--kf-sans, system-ui, sans-serif);
+    }
+
+    .iv-success {
+        margin-bottom: 14px;
+        padding: 12px 15px;
+        border: 1px solid #bfe0c1;
+        border-radius: 12px;
+        background: #eef8ee;
+        color: #1f5a27;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .iv-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .iv-back,
+    .iv-download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 43px;
+        padding: 0 15px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .iv-back {
+        border: 1px solid #e8e0d0;
+        background: #fff;
+        color: #8a6414;
+    }
+
+    .iv-download {
+        border: 0;
+        background: linear-gradient(135deg, #fbeab0, #dcb04a 55%, #a87b1c);
+        color: #211d15;
+    }
+
+    .iv-paper {
+        padding: 38px 42px;
+        border: 1px solid #e9e1d1;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 18px 50px rgba(35, 29, 17, .08);
+    }
+
+    .iv-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 13px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+
+    .iv-brand img {
+        width: 74px;
+        height: 74px;
+        object-fit: contain;
+    }
+
+    .iv-brand span,
+    .iv-brand small {
+        display: block;
+    }
+
+    .iv-brand span {
+        font-family: var(--kf-serif);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: .08em;
+    }
+
+    .iv-brand small {
+        margin-top: 2px;
+        color: #8a6414;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .25em;
+    }
+
+    .iv-rule {
+        height: 2px;
+        margin-bottom: 22px;
+        background: linear-gradient(90deg, #211d15, #d9ad45, #211d15);
+    }
+
+    .iv-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-bottom: 25px;
+        font-size: 11px;
+    }
+
+    .iv-meta div,
+    .iv-meta address {
+        display: grid;
+        align-content: start;
+        gap: 6px;
+    }
+
+    .iv-meta address {
+        font-style: normal;
+    }
+
+    .iv-meta strong {
+        color: #211d15;
+        font-weight: 800;
+    }
+
+    .iv-meta span {
+        color: #6f695d;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .iv-table-wrap {
+        overflow-x: auto;
+    }
+
+    .iv-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+    }
+
+    .iv-table th {
+        padding: 11px 9px;
+        background: #f5f0e5;
+        color: #514833;
+        font-size: 9px;
+        font-weight: 800;
+        text-align: left;
+    }
+
+    .iv-table td {
+        padding: 12px 9px;
+        border-bottom: 1px solid #eee8db;
+        color: #5f594d;
+    }
+
+    .iv-table td strong {
+        color: #211d15;
+    }
+
+    .iv-right {
+        text-align: right !important;
+        white-space: nowrap;
+    }
+
+    .iv-center {
+        text-align: center !important;
+    }
+
+    .iv-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        margin-top: 26px;
+        font-size: 10px;
+    }
+
+    .iv-payment strong {
+        font-size: 11px;
+    }
+
+    .iv-payment p {
+        max-width: 300px;
+        margin: 8px 0 0;
+        color: #777064;
+        line-height: 1.7;
+    }
+
+    .iv-total {
+        display: grid;
+        align-content: start;
+        gap: 12px;
+    }
+
+    .iv-total div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .iv-total span {
+        color: #6f695d;
+    }
+
+    .iv-total strong {
+        color: #211d15;
+        white-space: nowrap;
+    }
+
+    .iv-grand {
+        padding-top: 12px;
+        border-top: 1px solid #d9ad45;
+        font-size: 12px;
+    }
+
+    .iv-grand strong {
+        color: #8a6414;
+        font-size: 14px;
+    }
+
+    .iv-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 34px;
+        padding-top: 14px;
+        border-top: 1px solid #eee8db;
+        color: #8b8475;
+        font-size: 9px;
+    }
+
+    .iv-footer small {
+        font-size: 8px;
+    }
+
+    @media (max-width: 620px) {
+        .iv-paper {
+            padding: 24px 16px;
+        }
+
+        .iv-meta,
+        .iv-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .iv-meta {
+            gap: 14px;
+        }
+
+        .iv-brand img {
+            width: 58px;
+            height: 58px;
+        }
+
+        .iv-brand span {
+            font-size: 23px;
+        }
+
+        .iv-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script src="https://unpkg.com/html-to-image"></script>
+<script>
+    (function ()
+    {
+        const downloadButton = document.getElementById('iv-download');
+        const invoice = document.getElementById('iv-content');
+
+        downloadButton.addEventListener('click', async function ()
+        {
+            const originalText = downloadButton.innerHTML;
+            downloadButton.disabled = true;
+            downloadButton.textContent = 'Menyiapkan...';
+
+            try
+            {
+                const dataUrl = await htmlToImage.toJpeg(invoice, {
+                    quality: 0.96,
+                    pixelRatio: 2,
+                    backgroundColor: '#ffffff'
+                });
+
+                const link = document.createElement('a');
+                link.download = 'invoice_{{ $order->order_number }}.jpeg';
+                link.href = dataUrl;
+                link.click();
+            }
+            catch (error)
+            {
+                console.error('Gagal mengunduh invoice:', error);
+                alert('Invoice gagal diunduh. Silakan coba kembali.');
+            }
+            finally
+            {
+                downloadButton.disabled = false;
+                downloadButton.innerHTML = originalText;
+            }
+        });
+    })();
+</script>
+@endsection
