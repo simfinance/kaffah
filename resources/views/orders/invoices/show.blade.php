@@ -30,7 +30,6 @@
 
         <div class="iv-meta">
             <div>
-                <strong>Order ID #{{ $order->id }}</strong>
                 <span>Tanggal Invoice {{ \Carbon\Carbon::parse($order->order_date)->format('d/m/Y') }}</span>
                 <span>Invoice #{{ $order->order_number }}</span>
             </div>
