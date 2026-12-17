@@ -57,7 +57,13 @@ class BankAccountController extends Controller
             'account_number.required' => 'Nomor rekening wajib diisi.',
         ]);
 
-        $updated = DB::table('bank_accounts')
+        $accountExists = DB::table('bank_accounts')
+            ->where('id', $id)
+            ->exists();
+
+        abort_unless($accountExists, 404);
+
+        DB::table('bank_accounts')
             ->where('id', $id)
             ->update([
                 'bank_name' => trim($validated['bank_name']),
@@ -66,8 +72,6 @@ class BankAccountController extends Controller
                 'is_active' => (bool) $validated['is_active'],
                 'updated_at' => now(),
             ]);
-
-        abort_unless($updated, 404);
 
         return redirect()
             ->route('settings.index')
