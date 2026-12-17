@@ -8,6 +8,8 @@ Vue.component('order-menu', require('./components/OrderMenu.vue').default);
 Vue.component('settings-menu', require('./components/SettingsMenu.vue').default);
 Vue.component('tailoring-menu', require('./components/TailoringMenu.vue').default);
 Vue.component('dashboard-page', require('./components/DashboardPage.vue').default);
+Vue.component('bank-accounts-page', require('./components/BankAccountsPage.vue').default);
+Vue.component('expeditions-page', require('./components/ExpeditionsPage.vue').default);
 
 if (document.getElementById('app'))
 {
