@@ -10,7 +10,7 @@
         :summary='@json($summary)'
         :latest-orders='@json($latestOrders->values())'
         :latest-tailoring='@json($latestTailoring->values())'
-        :routes='@json({ tailoring: route("tailoring.index"), orders: route("orders.index"), catalog: route("admin.catalog.index"), books: route("catalog.books") })'
+        :routes='@json(['tailoring' => route('tailoring.index'), 'orders' => route('orders.index'), 'catalog' => route('admin.catalog.index'), 'books' => route('catalog.books')])'
     ></dashboard-page>
 </div>
 @endsection

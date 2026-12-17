@@ -6,7 +6,7 @@
 @section('content')
 <div id="kf-page">
     <settings-menu
-        :routes='@json({ banks: route('settings.bank.index'), expeditions: route('settings.expeditions.index') })'
+        :routes='@json(['banks' => route('settings.bank.index'), 'expeditions' => route('settings.expeditions.index')])'
         logo-url="{{ asset('images/kaffah_hijab.png') }}"
     ></settings-menu>
 </div>
