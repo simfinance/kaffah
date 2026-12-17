@@ -103,16 +103,16 @@ class OrderController extends Controller
 
             foreach ($validated['items'] as $item) {
                 $product = $products->get((int) $item['product_id']);
-                $price = (float) $product->price;
+                $salePrice = (float) $product->price;
                 $qty = (int) $item['qty'];
-                $subtotal = $price * $qty;
+                $subtotal = $salePrice * $qty;
 
                 DB::table('order_items')->insert([
                     'order_id' => $orderId,
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'product_code' => $product->product_code,
-                    'price' => $price,
+                    'price' => $salePrice,
                     'qty' => $qty,
                     'subtotal' => $subtotal,
                     'created_at' => now(),

@@ -15,7 +15,7 @@
         'material' => 'Bahan',
         'size'     => 'Ukuran',
         'model'    => 'Model / detail',
-        'price'    => 'Harga khusus',
+        'price'    => 'Harga jual khusus',
     ];
 
     // Samakan bentuk data variasi (model dari database maupun input lama setelah gagal validasi)
@@ -292,11 +292,20 @@
                     </div>
 
                     <div class="cg-field">
-                        <label for="price" class="cg-label">Harga Dasar <span class="cg-opt">(opsional)</span></label>
+                        <label for="cost_price" class="cg-label">Harga Modal <span class="cg-opt">(opsional)</span></label>
+                        <div class="cg-affix"><span>Rp</span>
+                            <input id="cost_price" name="cost_price" type="number" inputmode="numeric" min="0" step="1" value="{{ old('cost_price', $product && $product->cost_price > 0 ? $product->cost_price : '') }}" placeholder="Belum ditentukan" class="cg-input @error('cost_price') is-invalid @enderror">
+                        </div>
+                        <p class="cg-help">Harga modal hanya untuk pencatatan internal dan tidak ditampilkan kepada pelanggan.</p>
+                        @error('cost_price') <p class="cg-err">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="cg-field">
+                        <label for="price" class="cg-label">Harga Jual <span class="cg-opt">(opsional)</span></label>
                         <div class="cg-affix"><span>Rp</span>
                             <input id="price" name="price" type="number" inputmode="numeric" min="0" step="1" value="{{ old('price', $product && $product->price > 0 ? $product->price : '') }}" placeholder="Belum ditentukan" class="cg-input @error('price') is-invalid @enderror">
                         </div>
-                        <p class="cg-help">Harga kosong atau 0 tidak ditampilkan di etalase.</p>
+                        <p class="cg-help">Harga jual ditampilkan di etalase dan digunakan untuk perhitungan order serta invoice.</p>
                         @error('price') <p class="cg-err">{{ $message }}</p> @enderror
                     </div>
 

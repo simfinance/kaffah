@@ -246,10 +246,11 @@
                                 <p class="cg-cat">{{ $product->category ?: $typeLabel }}</p>
                                 <h3 class="cg-title">{{ $product->name }}</h3>
                                 <p class="cg-meta">{{ $product->product_code ?: 'Tanpa kode' }} · Urutan {{ $product->sort_order }}</p>
+                                <p class="cg-meta">Modal: Rp {{ number_format($product->cost_price ?? 0, 0, ',', '.') }}</p>
                                 @if ($product->price > 0)
-                                    <p class="cg-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                                    <p class="cg-price">Jual: Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                                 @else
-                                    <p class="cg-price is-empty">Harga belum ditentukan</p>
+                                    <p class="cg-price is-empty">Harga jual belum ditentukan</p>
                                 @endif
                             </div>
                             <div class="cg-card-actions">
@@ -278,10 +279,11 @@
                                 <h3>{{ $product->name }}</h3>
                                 <p class="cg-meta">{{ $product->category ?: $typeLabel }} · {{ $product->product_code ?: 'Tanpa kode' }} · Urutan {{ $product->sort_order }}</p>
                                 <div class="cg-row-line">
+                                    <span class="cg-meta">Modal: Rp {{ number_format($product->cost_price ?? 0, 0, ',', '.') }}</span>
                                     @if ($product->price > 0)
-                                        <span class="cg-price">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+                                        <span class="cg-price">Jual: Rp {{ number_format($product->price, 0, ',', '.') }}</span>
                                     @else
-                                        <span class="cg-price is-empty">Belum ditentukan</span>
+                                        <span class="cg-price is-empty">Jual belum ditentukan</span>
                                     @endif
                                     <span class="cg-badge {{ $product->is_published ? 'is-live' : 'is-draft' }}">{{ $product->is_published ? 'Tayang' : 'Draft' }}</span>
                                 </div>
