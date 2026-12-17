@@ -14,6 +14,7 @@ Vue.component('public-home-page', require('./components/PublicHomePage.vue').def
 Vue.component('public-catalog-page', require('./components/PublicCatalogPage.vue').default);
 Vue.component('telegram-settings-page', require('./components/TelegramSettingsPage.vue').default);
 Vue.component('invoice-list-page', require('./components/InvoiceListPage.vue').default);
+Vue.component('invoice-detail-page', require('./components/InvoiceDetailPage.vue').default);
 
 if (document.getElementById('app'))
 {
