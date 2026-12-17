@@ -40,6 +40,13 @@
 
         <div class="iv-table-wrap">
             <table class="iv-table">
+                <colgroup>
+                    <col class="iv-col-product">
+                    <col class="iv-col-code">
+                    <col class="iv-col-price">
+                    <col class="iv-col-qty">
+                    <col class="iv-col-amount">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>Produk</th>
@@ -56,7 +63,7 @@
                             <td>{{ $item->product_code ?: '—' }}</td>
                             <td class="iv-right">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
                             <td class="iv-center">{{ number_format($item->qty, 0, ',', '.') }}</td>
-                            <td class="iv-right">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                            <td class="iv-right">Rp {{ number_format($item->subtotal ?? $item->total, 0, ',', '.') }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -66,11 +73,29 @@
         <div class="iv-summary">
             <div class="iv-payment">
                 <strong>Informasi Pembayaran</strong>
-                <p>Silakan konfirmasi metode pembayaran kepada admin Kaffah Store dengan menyertakan nomor invoice.</p>
+                @if ($bankAccounts->isNotEmpty())
+                    <p class="iv-payment-note">Silakan transfer ke salah satu rekening resmi Kaffah Store berikut:</p>
+                    <div class="iv-bank-list">
+                        @foreach ($bankAccounts as $account)
+                            <div class="iv-bank">
+                                <strong>{{ $account->bank_name }}</strong>
+                                <span class="iv-bank-number">{{ $account->account_number }}</span>
+                                <span>a.n. {{ $account->account_holder }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="iv-payment-note">Belum ada rekening aktif. Silakan hubungi admin Kaffah Store dengan menyertakan nomor invoice.</p>
+                @endif
             </div>
+
             <div class="iv-total">
                 <div><span>Total Order</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
-                <div class="iv-grand"><span>Total Tagihan</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
+                @if ($order->invoice_type === 'jahit' && ($order->discount_total > 0 || $order->shipping_cost > 0))
+                    <div><span>Diskon</span><strong>Rp {{ number_format($order->discount_total, 0, ',', '.') }}</strong></div>
+                    <div><span>Ongkos Kirim</span><strong>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</strong></div>
+                @endif
+                <div class="iv-grand"><span>Total Tagihan</span><strong>Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong></div>
             </div>
         </div>
 
@@ -136,11 +161,13 @@
     }
 
     .iv-paper {
+        width: 100%;
         padding: 38px 42px;
         border: 1px solid #e9e1d1;
         border-radius: 8px;
         background: #fff;
         box-shadow: 0 18px 50px rgba(35, 29, 17, .08);
+        box-sizing: border-box;
     }
 
     .iv-brand {
@@ -197,6 +224,7 @@
         display: grid;
         align-content: start;
         gap: 6px;
+        min-width: 0;
     }
 
     .iv-meta address {
@@ -215,28 +243,54 @@
     }
 
     .iv-table-wrap {
-        overflow-x: auto;
+        width: 100%;
+        overflow: visible;
     }
 
     .iv-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         font-size: 10px;
     }
 
+    .iv-col-product {
+        width: 30%;
+    }
+
+    .iv-col-code {
+        width: 18%;
+    }
+
+    .iv-col-price {
+        width: 20%;
+    }
+
+    .iv-col-qty {
+        width: 8%;
+    }
+
+    .iv-col-amount {
+        width: 24%;
+    }
+
     .iv-table th {
-        padding: 11px 9px;
+        padding: 11px 8px;
         background: #f5f0e5;
         color: #514833;
         font-size: 9px;
         font-weight: 800;
         text-align: left;
+        overflow-wrap: anywhere;
     }
 
     .iv-table td {
-        padding: 12px 9px;
+        padding: 12px 8px;
         border-bottom: 1px solid #eee8db;
         color: #5f594d;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        vertical-align: top;
     }
 
     .iv-table td strong {
@@ -245,7 +299,6 @@
 
     .iv-right {
         text-align: right !important;
-        white-space: nowrap;
     }
 
     .iv-center {
@@ -264,11 +317,39 @@
         font-size: 11px;
     }
 
-    .iv-payment p {
-        max-width: 300px;
-        margin: 8px 0 0;
+    .iv-payment-note {
+        margin: 8px 0 10px;
         color: #777064;
         line-height: 1.7;
+    }
+
+    .iv-bank-list {
+        display: grid;
+        gap: 8px;
+    }
+
+    .iv-bank {
+        display: grid;
+        gap: 3px;
+        padding: 9px 10px;
+        border: 1px solid #eee8db;
+        border-radius: 8px;
+        background: #fcfaf5;
+        color: #6f695d;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .iv-bank strong {
+        color: #8a6414;
+        font-size: 10px;
+    }
+
+    .iv-bank-number {
+        color: #211d15;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .03em;
     }
 
     .iv-total {
@@ -290,7 +371,8 @@
 
     .iv-total strong {
         color: #211d15;
-        white-space: nowrap;
+        text-align: right;
+        overflow-wrap: anywhere;
     }
 
     .iv-grand {
@@ -322,7 +404,7 @@
 
     @media (max-width: 620px) {
         .iv-paper {
-            padding: 24px 16px;
+            padding: 24px 14px;
         }
 
         .iv-meta,
@@ -341,6 +423,19 @@
 
         .iv-brand span {
             font-size: 23px;
+        }
+
+        .iv-table {
+            font-size: 8px;
+        }
+
+        .iv-table th {
+            padding: 8px 4px;
+            font-size: 7px;
+        }
+
+        .iv-table td {
+            padding: 9px 4px;
         }
 
         .iv-footer {
@@ -366,9 +461,14 @@
             try
             {
                 const dataUrl = await htmlToImage.toJpeg(invoice, {
-                    quality: 0.96,
+                    quality: 0.98,
                     pixelRatio: 2,
-                    backgroundColor: '#ffffff'
+                    backgroundColor: '#ffffff',
+                    width: invoice.offsetWidth,
+                    height: invoice.scrollHeight,
+                    style: {
+                        overflow: 'visible'
+                    }
                 });
 
                 const link = document.createElement('a');

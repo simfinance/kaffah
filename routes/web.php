@@ -50,7 +50,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/pengelolaan-katalog/{id}', 'CatalogController@update')->name('admin.catalog.update');
     Route::delete('/pengelolaan-katalog/{id}', 'CatalogController@destroy')->name('admin.catalog.destroy');
 
-    Route::get('/setting', 'TelegramSettingsController@index')->name('settings.index');
+    Route::get('/setting', 'BankAccountController@index')->name('settings.index');
+    Route::post('/setting/rekening', 'BankAccountController@store')->name('settings.bank.store');
+    Route::put('/setting/rekening/{id}', 'BankAccountController@update')->name('settings.bank.update');
+    Route::delete('/setting/rekening/{id}', 'BankAccountController@destroy')->name('settings.bank.destroy');
     Route::get('/setting/telegram', 'TelegramSettingsController@show')->name('settings.telegram');
     Route::post('/setting/telegram/webhook', 'TelegramSettingsController@register')->name('settings.telegram.register');
     Route::post('/setting/telegram/webhook/hapus', 'TelegramSettingsController@remove')->name('settings.telegram.remove');

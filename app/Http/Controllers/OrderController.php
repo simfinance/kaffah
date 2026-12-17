@@ -220,6 +220,11 @@ class OrderController extends Controller
             abort(404);
         }
 
-        return view('orders.invoices.show', compact('order', 'items'));
+        $bankAccounts = DB::table('bank_accounts')
+            ->where('is_active', 1)
+            ->orderBy('bank_name')
+            ->get();
+
+        return view('orders.invoices.show', compact('order', 'items', 'bankAccounts'));
     }
 }
