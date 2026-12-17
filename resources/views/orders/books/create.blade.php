@@ -724,7 +724,13 @@
             if (cart.size === 0)
             {
                 event.preventDefault();
-                window.alert('Tambahkan minimal satu buku ke keranjang.');
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: 'Keranjang masih kosong',
+                    text: 'Tambahkan minimal satu buku ke keranjang.',
+                    confirmButtonText: 'Mengerti',
+                    heightAuto: false
+                });
             }
         });
 
