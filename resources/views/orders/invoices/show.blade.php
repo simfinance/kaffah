@@ -9,14 +9,6 @@
         <div class="iv-success">{{ session('success') }}</div>
     @endif
 
-    <div class="iv-toolbar">
-        <a href="{{ route('orders.invoices.index') }}" class="iv-back">← Daftar Invoice</a>
-        <div class="iv-toolbar-actions">
-            <button type="button" id="iv-whatsapp" class="iv-whatsapp">Kirim via WhatsApp <span>↗</span></button>
-            <button type="button" id="iv-download" class="iv-download">Unduh Invoice <span>↓</span></button>
-        </div>
-    </div>
-
     <section id="iv-content" class="iv-paper">
         <header class="iv-brand">
             <img src="{{ asset('images/kaffah_hijab.png') }}" alt="Kaffah Hijab">
@@ -111,6 +103,14 @@
             <small>{{ $order->order_number }} · Kaffah Store</small>
         </footer>
     </section>
+
+    <div class="iv-toolbar">
+        <a href="{{ route('orders.invoices.index') }}" class="iv-back">← Daftar Invoice</a>
+        <div class="iv-toolbar-actions">
+            <button type="button" id="iv-whatsapp" class="iv-whatsapp">Kirim via WhatsApp <span>↗</span></button>
+            <button type="button" id="iv-download" class="iv-download">Unduh Invoice <span>↓</span></button>
+        </div>
+    </div>
 </div>
 
 <style>
