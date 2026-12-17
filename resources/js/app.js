@@ -10,6 +10,8 @@ Vue.component('tailoring-menu', require('./components/TailoringMenu.vue').defaul
 Vue.component('dashboard-page', require('./components/DashboardPage.vue').default);
 Vue.component('bank-accounts-page', require('./components/BankAccountsPage.vue').default);
 Vue.component('expeditions-page', require('./components/ExpeditionsPage.vue').default);
+Vue.component('public-home-page', require('./components/PublicHomePage.vue').default);
+Vue.component('public-catalog-page', require('./components/PublicCatalogPage.vue').default);
 
 if (document.getElementById('app'))
 {
