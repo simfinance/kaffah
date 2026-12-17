@@ -4,7 +4,6 @@
 @section('page-heading', 'Input PO Jahit')
 
 @php
-    $expeditions = ['COD', 'JNT', 'JNE OKE', 'JNE REG', 'TIKI ECO', 'TIKI REG', 'Wahana', 'POS Indonesia'];
     $sizeLabels = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
     $shippingOpen = old('expedition') || old('shipping_address') || old('shipping_cost');
 @endphp
@@ -68,6 +67,13 @@
     .po-input:focus, .po-select:focus, .po-textarea:focus { border-color: var(--po-gold); background: #fff; box-shadow: 0 0 0 4px rgba(217,173,69,.22); }
     .po-input:user-invalid { border-color: #c9473b; }
     .po-select { padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+    .po-page .select2-container { width: 100% !important; }
+    .po-page .select2-container--default .select2-selection--single { display: flex; align-items: center; min-height: 52px; border: 1.5px solid var(--po-line); border-radius: 15px; background: var(--po-soft); }
+    .po-page .select2-container--default .select2-selection--single .select2-selection__rendered { padding-left: 14px; color: var(--po-ink); font-size: 15px; }
+    .po-page .select2-container--default .select2-selection--single .select2-selection__arrow { top: 12px; right: 10px; }
+    .po-page .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--po-gold); box-shadow: 0 0 0 4px rgba(217,173,69,.22); }
+    .po-page .select2-dropdown { overflow: hidden; border: 1px solid var(--po-line); border-radius: 12px; }
+    .po-page .select2-search--dropdown .select2-search__field { padding: 9px 10px; border: 1px solid var(--po-line); border-radius: 8px; outline: none; }
     .po-input[type=number] { -moz-appearance: textfield; }
     .po-input[type=number]::-webkit-outer-spin-button, .po-input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .po-help { margin: 0; font-size: 12px; line-height: 1.5; color: var(--po-muted); }
@@ -413,7 +419,7 @@
                 <div class="po-grid c2">
                     <div class="po-field">
                         <label for="expedition" class="po-label">Ekspedisi</label>
-                        <select id="expedition" name="expedition" class="po-select">
+                        <select id="expedition" name="expedition" class="po-select js-expedition-select">
                             <option value="">Tidak menggunakan ekspedisi</option>
                             @foreach ($expeditions as $expedition)
                                 <option value="{{ $expedition }}" {{ old('expedition') === $expedition ? 'selected' : '' }}>{{ $expedition }}</option>
@@ -957,4 +963,19 @@
         updateGrandTotal();
     })();
 </script>
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(function ()
+    {
+        $('#expedition').select2({
+            placeholder: 'Pilih ekspedisi',
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+@endpush
 @endsection

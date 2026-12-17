@@ -14,7 +14,7 @@ class BankAccountController extends Controller
             ->orderBy('bank_name')
             ->get();
 
-        return view('settings.index', compact('bankAccounts'));
+        return view('settings.banks.index', compact('bankAccounts'));
     }
 
     public function store(Request $request)
@@ -40,7 +40,7 @@ class BankAccountController extends Controller
         ]);
 
         return redirect()
-            ->route('settings.index')
+            ->route('settings.bank.index')
             ->with('success', 'Rekening bank berhasil ditambahkan.');
     }
 
@@ -57,11 +57,11 @@ class BankAccountController extends Controller
             'account_number.required' => 'Nomor rekening wajib diisi.',
         ]);
 
-        $accountExists = DB::table('bank_accounts')
+        $exists = DB::table('bank_accounts')
             ->where('id', $id)
             ->exists();
 
-        abort_unless($accountExists, 404);
+        abort_unless($exists, 404);
 
         DB::table('bank_accounts')
             ->where('id', $id)
@@ -74,7 +74,7 @@ class BankAccountController extends Controller
             ]);
 
         return redirect()
-            ->route('settings.index')
+            ->route('settings.bank.index')
             ->with('success', 'Data rekening bank berhasil diperbarui.');
     }
 
@@ -87,7 +87,7 @@ class BankAccountController extends Controller
         abort_unless($deleted, 404);
 
         return redirect()
-            ->route('settings.index')
+            ->route('settings.bank.index')
             ->with('success', 'Rekening bank berhasil dihapus.');
     }
 }

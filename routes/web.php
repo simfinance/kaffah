@@ -50,7 +50,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/pengelolaan-katalog/{id}', 'CatalogController@update')->name('admin.catalog.update');
     Route::delete('/pengelolaan-katalog/{id}', 'CatalogController@destroy')->name('admin.catalog.destroy');
 
-    Route::get('/setting', 'BankAccountController@index')->name('settings.index');
+    Route::view('/setting', 'settings.index')->name('settings.index');
+    Route::get('/setting/rekening', 'BankAccountController@index')->name('settings.bank.index');
+    Route::get('/setting/ekspedisi', 'ExpeditionController@index')->name('settings.expeditions.index');
+    Route::post('/setting/ekspedisi', 'ExpeditionController@store')->name('settings.expeditions.store');
+    Route::put('/setting/ekspedisi/{id}', 'ExpeditionController@update')->name('settings.expeditions.update');
+    Route::delete('/setting/ekspedisi/{id}', 'ExpeditionController@destroy')->name('settings.expeditions.destroy');
     Route::post('/setting/rekening', 'BankAccountController@store')->name('settings.bank.store');
     Route::put('/setting/rekening/{id}', 'BankAccountController@update')->name('settings.bank.update');
     Route::delete('/setting/rekening/{id}', 'BankAccountController@destroy')->name('settings.bank.destroy');
