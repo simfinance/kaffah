@@ -470,8 +470,6 @@
         @endif
     </section>
 </div>
-@endsection
-
 <script>
     (function ()
     {
@@ -646,3 +644,5 @@
         });
     })();
 </script>
+@endsection
+@endsection

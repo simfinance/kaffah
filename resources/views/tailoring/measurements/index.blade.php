@@ -192,7 +192,6 @@
         Catat Ukuran
     </a>
 </div>
-@endsection
 <script>
     (function ()
     {
@@ -367,3 +366,5 @@
         });
     })();
 </script>
+@endsection
+@endsection
