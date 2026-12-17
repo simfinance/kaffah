@@ -3,8 +3,7 @@
 @section('title', $heading . ' - Kaffah Store')
 
 @section('content')
-<div id="app">
-    <public-catalog-page
+<public-catalog-page
         :heading='@json($heading)'
         :description='@json($description)'
         :catalog-type='@json($catalogType)'
@@ -32,9 +31,8 @@
                 "variants" => $variants
             ];
         })->values())'
-    ></public-catalog-page>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+></public-catalog-page>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         {{ $products->links() }}
-    </div>
 </div>
 @endsection
