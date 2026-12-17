@@ -68,31 +68,13 @@ class OrderController extends Controller
         }
 
         $order = DB::transaction(function () use ($validated, $products) {
-            $phone = trim($validated['customer_phone']);
-
-            $customer = DB::table('customers')
-                ->where('phone', $phone)
-                ->first();
-
-            if ($customer) {
-                DB::table('customers')
-                    ->where('id', $customer->id)
-                    ->update([
-                        'name' => $validated['customer_name'],
-                        'address' => $validated['customer_address'],
-                        'updated_at' => now(),
-                    ]);
-
-                $customerId = $customer->id;
-            } else {
-                $customerId = DB::table('customers')->insertGetId([
-                    'name' => $validated['customer_name'],
-                    'phone' => $phone,
-                    'address' => $validated['customer_address'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
+            $customerId = DB::table('customers')->insertGetId([
+                'name' => $validated['customer_name'],
+                'phone' => trim($validated['customer_phone']),
+                'address' => $validated['customer_address'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
             $orderId = DB::table('orders')->insertGetId([
                 'order_number' => 'KFB-' . date('Ymd') . '-' . Str::upper(Str::random(5)),
@@ -142,36 +124,101 @@ class OrderController extends Controller
         });
 
         return redirect()
-            ->route('orders.invoices.show', $order->id)
+            ->route('orders.invoices.show', ['type' => 'buku', 'id' => $order->id])
             ->with('success', 'Order buku ' . $order->order_number . ' berhasil dibuat.');
     }
 
     public function invoices()
     {
-        $orders = DB::table('orders')
+        $bookOrders = DB::table('orders')
             ->leftJoin('customers', 'customers.id', '=', 'orders.customer_id')
-            ->select('orders.*', 'customers.name as customer_name', 'customers.phone as customer_phone')
+            ->select('orders.id', 'orders.order_number', 'orders.order_date', 'orders.total_amount', 'customers.name as customer_name', 'customers.phone as customer_phone')
             ->orderByDesc('orders.order_date')
             ->orderByDesc('orders.id')
-            ->paginate(15);
+            ->paginate(10, ['*'], 'buku_page');
 
-        return view('orders.invoices.index', compact('orders'));
+        $tailoringOrders = DB::table('tailoring_orders')
+            ->join('customers', 'customers.id', '=', 'tailoring_orders.customer_id')
+            ->leftJoin('tailoring_order_items', 'tailoring_order_items.tailoring_order_id', '=', 'tailoring_orders.id')
+            ->select(
+                'tailoring_orders.id',
+                'tailoring_orders.order_code as order_number',
+                'tailoring_orders.order_date',
+                'tailoring_orders.shipping_cost',
+                'customers.name as customer_name',
+                'customers.phone as customer_phone',
+                DB::raw('COALESCE(SUM(tailoring_order_items.total), 0) as total_amount')
+            )
+            ->groupBy(
+                'tailoring_orders.id',
+                'tailoring_orders.order_code',
+                'tailoring_orders.order_date',
+                'tailoring_orders.shipping_cost',
+                'customers.name',
+                'customers.phone'
+            )
+            ->orderByDesc('tailoring_orders.order_date')
+            ->orderByDesc('tailoring_orders.id')
+            ->paginate(10, ['*'], 'jahit_page');
+
+        return view('orders.invoices.index', compact('bookOrders', 'tailoringOrders'));
     }
 
-    public function invoice($id)
+    public function invoice($type, $id)
     {
-        $order = DB::table('orders')
-            ->leftJoin('customers', 'customers.id', '=', 'orders.customer_id')
-            ->where('orders.id', $id)
-            ->select('orders.*', 'customers.name as customer_name', 'customers.phone as customer_phone', 'customers.address as customer_address')
-            ->first();
+        if ($type === 'buku') {
+            $order = DB::table('orders')
+                ->leftJoin('customers', 'customers.id', '=', 'orders.customer_id')
+                ->where('orders.id', $id)
+                ->select(
+                    'orders.*',
+                    'customers.name as customer_name',
+                    'customers.phone as customer_phone',
+                    'customers.address as customer_address'
+                )
+                ->first();
 
-        abort_unless($order, 404);
+            abort_unless($order, 404);
 
-        $items = DB::table('order_items')
-            ->where('order_id', $id)
-            ->orderBy('id')
-            ->get();
+            $items = DB::table('order_items')
+                ->where('order_id', $id)
+                ->orderBy('id')
+                ->get();
+
+            $order->invoice_type = 'buku';
+            $order->discount_total = 0;
+            $order->shipping_cost = 0;
+            $order->expedition = null;
+            $order->grand_total = (float) $order->total_amount;
+        } elseif ($type === 'jahit') {
+            $order = DB::table('tailoring_orders')
+                ->join('customers', 'customers.id', '=', 'tailoring_orders.customer_id')
+                ->where('tailoring_orders.id', $id)
+                ->select(
+                    'tailoring_orders.*',
+                    'tailoring_orders.order_code as order_number',
+                    DB::raw('COALESCE(tailoring_orders.shipping_address, customers.address) as customer_address'),
+                    'customers.name as customer_name',
+                    'customers.phone as customer_phone'
+                )
+                ->first();
+
+            abort_unless($order, 404);
+
+            $items = DB::table('tailoring_order_items')
+                ->where('tailoring_order_id', $id)
+                ->orderBy('id')
+                ->get();
+
+            $order->invoice_type = 'jahit';
+            $order->total_amount = (float) $items->sum(function ($item) {
+                return (float) $item->price * (int) $item->qty;
+            });
+            $order->discount_total = (float) $items->sum('discount');
+            $order->grand_total = (float) $items->sum('total') + (float) $order->shipping_cost;
+        } else {
+            abort(404);
+        }
 
         return view('orders.invoices.show', compact('order', 'items'));
     }
