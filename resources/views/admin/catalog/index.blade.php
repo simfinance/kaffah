@@ -124,7 +124,7 @@
     .cg-pager span[aria-disabled="true"] > span { opacity: .5; }
 
     /* Dialog hapus */
-    .cg-dialog { width: calc(100% - 32px); max-width: 400px; padding: 0; border: 0; border-radius: 26px; background: #fff; color: var(--cg-ink); box-shadow: 0 40px 80px -30px rgba(23, 20, 14, .65); }
+    .cg-dialog { position: fixed; inset: 0; width: calc(100% - 32px); max-width: 400px; max-height: calc(100% - 32px); margin: auto; padding: 0; border: 0; border-radius: 26px; background: #fff; color: var(--cg-ink); box-shadow: 0 40px 80px -30px rgba(23, 20, 14, .65); }
     .cg-dialog::backdrop { background: rgba(23, 20, 14, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
     .cg-dialog[open] { animation: cg-pop .22s cubic-bezier(.2, .7, .2, 1) both; }
     .cg-dialog-body { padding: 26px 24px 22px; }

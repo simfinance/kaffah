@@ -54,7 +54,7 @@
                                         <strong>{{ $order->customer_name ?: 'Pelanggan' }}</strong>
                                         <small>{{ $order->customer_phone ?: '—' }}</small>
                                     </td>
-                                    <td class="oi-right oi-amount">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                                    <td class="oi-right oi-amount">Rp {{ number_format((float) $order->total_amount + (float) $order->shipping_cost, 0, ',', '.') }}</td>
                                     <td class="oi-action">
                                         <a href="{{ route('orders.invoices.show', ['type' => 'buku', 'id' => $order->id]) }}">Lihat Invoice <span>↗</span></a>
                                     </td>

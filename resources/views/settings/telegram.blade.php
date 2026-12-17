@@ -87,7 +87,10 @@
         <h3 class="text-base font-bold text-gray-900">Lepaskan webhook</h3>
         <p class="mt-2 text-sm leading-6 text-gray-500">Gunakan jika ingin memutus sementara koneksi bot dari aplikasi Kaffah. Pesan yang tertunda tidak akan dihapus.</p>
 
-        <form method="POST" action="{{ route('settings.telegram.remove') }}" class="mt-5" onsubmit="return confirm('Lepaskan webhook Telegram sekarang?')">
+        <form method="POST" action="{{ route('settings.telegram.remove') }}" class="mt-5"
+            data-confirm="Lepaskan webhook Telegram sekarang? Pesan yang tertunda tidak akan dihapus."
+            data-confirm-title="Lepaskan webhook?"
+            data-confirm-button="Ya, lepaskan">
             @csrf
             <button type="submit" class="inline-flex items-center justify-center w-full px-5 py-3 text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 sm:w-auto">
                 Lepaskan Webhook

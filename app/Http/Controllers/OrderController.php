@@ -16,6 +16,11 @@ class OrderController extends Controller
 
     public function createBook()
     {
+        $expeditions = DB::table('expeditions')
+            ->where('is_active', 1)
+            ->orderBy('name')
+            ->pluck('name');
+
         $products = DB::table('products')
             ->where('catalog_type', 'book')
             ->where('is_published', 1)
@@ -24,16 +29,19 @@ class OrderController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('orders.books.create', compact('products'));
+        return view('orders.books.create', compact('products', 'expeditions'));
     }
 
     public function storeBook(Request $request)
     {
         $validated = $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'customer_phone' => 'required|string|max:30',
-            'customer_address' => 'required|string|max:2000',
+            'customer_id' => 'nullable|integer|exists:customers,id',
+            'customer_name' => 'required_without:customer_id|string|max:255',
+            'customer_phone' => 'required_without:customer_id|string|max:30',
+            'customer_address' => 'required_without:customer_id|string|max:2000',
             'order_date' => 'required|date',
+            'expedition' => 'nullable|string|max:100|exists:expeditions,name',
+            'shipping_cost' => 'nullable|numeric|min:0|max:999999999',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|integer|distinct',
             'items.*.qty' => 'required|integer|min:1|max:999',
@@ -68,18 +76,24 @@ class OrderController extends Controller
         }
 
         $order = DB::transaction(function () use ($validated, $products) {
-            $customerId = DB::table('customers')->insertGetId([
-                'name' => $validated['customer_name'],
-                'phone' => trim($validated['customer_phone']),
-                'address' => $validated['customer_address'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            if (!empty($validated['customer_id'])) {
+                $customerId = (int) $validated['customer_id'];
+            } else {
+                $customerId = DB::table('customers')->insertGetId([
+                    'name' => $validated['customer_name'],
+                    'phone' => trim($validated['customer_phone']),
+                    'address' => $validated['customer_address'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
 
             $orderId = DB::table('orders')->insertGetId([
                 'order_number' => 'KFB-' . date('Ymd') . '-' . Str::upper(Str::random(5)),
                 'customer_id' => $customerId,
                 'order_date' => $validated['order_date'],
+                'expedition' => $validated['expedition'] ?? null,
+                'shipping_cost' => $validated['shipping_cost'] ?? 0,
                 'total_amount' => 0,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -132,7 +146,7 @@ class OrderController extends Controller
     {
         $bookOrders = DB::table('orders')
             ->leftJoin('customers', 'customers.id', '=', 'orders.customer_id')
-            ->select('orders.id', 'orders.order_number', 'orders.order_date', 'orders.total_amount', 'customers.name as customer_name', 'customers.phone as customer_phone')
+            ->select('orders.id', 'orders.order_number', 'orders.order_date', 'orders.total_amount', 'orders.shipping_cost', 'customers.name as customer_name', 'customers.phone as customer_phone')
             ->orderByDesc('orders.order_date')
             ->orderByDesc('orders.id')
             ->paginate(10, ['*'], 'buku_page');
@@ -187,9 +201,9 @@ class OrderController extends Controller
 
             $order->invoice_type = 'buku';
             $order->discount_total = 0;
-            $order->shipping_cost = 0;
-            $order->expedition = null;
-            $order->grand_total = (float) $order->total_amount;
+            $order->shipping_cost = (float) ($order->shipping_cost ?? 0);
+            $order->expedition = $order->expedition ?? null;
+            $order->grand_total = (float) $order->total_amount + $order->shipping_cost;
         } elseif ($type === 'jahit') {
             $order = DB::table('tailoring_orders')
                 ->join('customers', 'customers.id', '=', 'tailoring_orders.customer_id')

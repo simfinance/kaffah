@@ -21,7 +21,7 @@
             <p class="kf-order-overline">WORKSPACE</p>
             <h3>Menu Order</h3>
         </div>
-        <span class="kf-order-count">03 MENU</span>
+        <span class="kf-order-count">04 MENU</span>
     </div>
 
     <div class="kf-order-grid">
@@ -65,6 +65,26 @@
             </div>
         </a>
 
+        <a href="{{ route('tailoring.customers.index') }}" class="kf-order-card kf-order-card--active">
+            <div class="kf-order-card-top">
+                <span class="kf-order-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 20v-1.5a4.5 4.5 0 00-4.5-4.5h-3A4.5 4.5 0 004 18.5V20m6-10a4 4 0 100-8 4 4 0 000 8zm8-5v6m-3-3h6" />
+                    </svg>
+                </span>
+                <span class="kf-order-number">03</span>
+            </div>
+            <div class="kf-order-card-copy">
+                <span class="kf-order-label">CUSTOMER DATABASE</span>
+                <h4>Customer</h4>
+                <p>Kelola data pelanggan yang digunakan bersama oleh order buku dan PO jahit.</p>
+            </div>
+            <div class="kf-order-card-bottom">
+                <span class="kf-order-status">Kelola Customer</span>
+                <span class="kf-order-arrow" aria-hidden="true">↗</span>
+            </div>
+        </a>
+
         <a href="{{ route('orders.invoices.index') }}" class="kf-order-card kf-order-card--active">
             <div class="kf-order-card-top">
                 <span class="kf-order-icon">
@@ -72,7 +92,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h8l4 4v14H5V3h2zm8 0v5h5M8 12h8M8 16h8" />
                     </svg>
                 </span>
-                <span class="kf-order-number">03</span>
+                <span class="kf-order-number">04</span>
             </div>
             <div class="kf-order-card-copy">
                 <span class="kf-order-label">INVOICE CENTER</span>

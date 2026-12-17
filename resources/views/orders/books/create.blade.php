@@ -105,20 +105,44 @@
                         <p>Isi data penerima untuk menyimpan order buku.</p>
                     </div>
 
-                    <label class="ob-field">
-                        <span>Nama pelanggan <i>*</i></span>
-                        <input type="text" name="customer_name" value="{{ old('customer_name') }}" placeholder="Nama lengkap" required maxlength="255">
-                    </label>
+                    <div class="ob-field ob-customer-autocomplete">
+                        <label for="ob-customer-name">
+                            <span>Nama pelanggan <i>*</i></span>
+                        </label>
+                        <input id="ob-customer-name" type="text" name="customer_name" value="{{ old('customer_name') }}" placeholder="Ketik nama atau nomor WhatsApp" required maxlength="255" autocomplete="off">
+                        <input type="hidden" name="customer_id" id="ob-customer-id" value="{{ old('customer_id') }}">
+                        <div id="ob-customer-suggestions" class="ob-customer-suggestions" role="listbox" hidden></div>
+                        <small id="ob-customer-hint">Ketik minimal 2 karakter untuk mencari pelanggan terdaftar.</small>
+                    </div>
 
                     <label class="ob-field">
                         <span>Nomor WhatsApp <i>*</i></span>
-                        <input type="tel" name="customer_phone" value="{{ old('customer_phone') }}" placeholder="08xxxxxxxxxx" required maxlength="30">
+                        <input id="ob-customer-phone" type="tel" name="customer_phone" value="{{ old('customer_phone') }}" placeholder="08xxxxxxxxxx" required maxlength="30">
                     </label>
 
                     <label class="ob-field">
                         <span>Alamat pengiriman <i>*</i></span>
-                        <textarea name="customer_address" rows="3" placeholder="Alamat lengkap penerima" required>{{ old('customer_address') }}</textarea>
+                        <textarea id="ob-customer-address" name="customer_address" rows="3" placeholder="Alamat lengkap penerima" required>{{ old('customer_address') }}</textarea>
                     </label>
+
+                    <div class="ob-shipping-fields">
+                        <label class="ob-field">
+                            <span>Ekspedisi</span>
+                            <select name="expedition">
+                                <option value="">Tidak menggunakan ekspedisi</option>
+                                @foreach ($expeditions as $expedition)
+                                    <option value="{{ $expedition }}" {{ old('expedition') === $expedition ? 'selected' : '' }}>{{ $expedition }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="ob-field">
+                            <span>Ongkos kirim (input manual)</span>
+                            <div class="ob-shipping-input">
+                                <span>Rp</span>
+                                <input type="number" name="shipping_cost" min="0" step="1" inputmode="numeric" value="{{ old('shipping_cost', 0) }}">
+                            </div>
+                        </label>
+                    </div>
 
                     <button id="ob-submit" class="ob-submit" type="submit" disabled>
                         Checkout Pesanan
@@ -466,7 +490,8 @@
     }
 
     .ob-field input,
-    .ob-field textarea {
+    .ob-field textarea,
+    .ob-field select {
         width: 100%;
         min-height: 43px;
         padding: 10px 12px;
@@ -481,6 +506,118 @@
     .ob-field textarea {
         min-height: 82px;
         resize: vertical;
+    }
+
+    .ob-customer-autocomplete {
+        position: relative;
+    }
+
+    .ob-customer-autocomplete label span {
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .ob-customer-autocomplete small {
+        color: var(--ob-muted);
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .ob-customer-suggestions {
+        position: absolute;
+        z-index: 25;
+        top: calc(100% - 2px);
+        left: 0;
+        right: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        border: 1px solid var(--ob-line);
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 18px 35px rgba(33, 29, 21, .16);
+    }
+
+    .ob-customer-suggestions button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 11px 12px;
+        border: 0;
+        border-bottom: 1px solid #f1ecdf;
+        background: #fff;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .ob-customer-suggestions button:last-child {
+        border-bottom: 0;
+    }
+
+    .ob-customer-suggestions button:hover {
+        background: #fff8e4;
+    }
+
+    .ob-suggestion-avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #fbeab0, #dcb04a);
+        color: #211d15;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .ob-suggestion-name {
+        display: block;
+        color: var(--ob-ink);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .ob-suggestion-detail {
+        display: block;
+        margin-top: 2px;
+        color: var(--ob-muted);
+        font-size: 9px;
+    }
+
+    .ob-suggestion-note {
+        padding: 12px;
+        color: var(--ob-muted);
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .ob-shipping-fields {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+        margin-top: 12px;
+        padding-top: 13px;
+        border-top: 1px solid var(--ob-line);
+    }
+
+    .ob-shipping-input {
+        display: flex;
+        align-items: center;
+        min-height: 43px;
+        padding-left: 12px;
+        border: 1px solid var(--ob-line);
+        border-radius: 11px;
+        background: #faf7ef;
+        color: var(--ob-muted);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .ob-shipping-input input {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
     .ob-field input:focus,
@@ -613,6 +750,14 @@
         const hiddenItems = document.getElementById('ob-hidden-items');
         const submitButton = document.getElementById('ob-submit');
         const checkoutForm = document.getElementById('ob-checkout-form');
+        const customerName = document.getElementById('ob-customer-name');
+        const customerId = document.getElementById('ob-customer-id');
+        const customerPhone = document.getElementById('ob-customer-phone');
+        const customerAddress = document.getElementById('ob-customer-address');
+        const customerSuggestions = document.getElementById('ob-customer-suggestions');
+        const customerHint = document.getElementById('ob-customer-hint');
+        let customerSearchTimer = null;
+        let customerSearchToken = 0;
 
         if (!cartItems || !checkoutForm)
         {
@@ -627,6 +772,141 @@
                 maximumFractionDigits: 0
             }).format(value);
         }
+
+        function closeCustomerSuggestions()
+        {
+            customerSuggestions.hidden = true;
+            customerSuggestions.innerHTML = '';
+        }
+
+        function showCustomerSuggestionNote(message)
+        {
+            customerSuggestions.innerHTML = '';
+
+            const note = document.createElement('div');
+            note.className = 'ob-suggestion-note';
+            note.textContent = message;
+            customerSuggestions.appendChild(note);
+            customerSuggestions.hidden = false;
+        }
+
+        function selectCustomer(customer)
+        {
+            customerId.value = customer.id;
+            customerName.value = customer.name;
+            customerPhone.value = customer.phone || '';
+            customerAddress.value = customer.address || '';
+            customerHint.textContent = 'Pelanggan terdaftar dipilih. Data tidak akan dibuat ulang.';
+            closeCustomerSuggestions();
+        }
+
+        customerName.addEventListener('input', function ()
+        {
+            customerId.value = '';
+            customerHint.textContent = 'Ketik minimal 2 karakter untuk mencari pelanggan terdaftar.';
+            clearTimeout(customerSearchTimer);
+
+            const query = this.value.trim();
+
+            if (query.length < 2)
+            {
+                customerSearchToken++;
+                closeCustomerSuggestions();
+                return;
+            }
+
+            const token = ++customerSearchToken;
+            showCustomerSuggestionNote('Mencari pelanggan...');
+
+            customerSearchTimer = setTimeout(function ()
+            {
+                fetch('{{ route('tailoring.customers.suggestions') }}?q=' + encodeURIComponent(query), {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
+                    .then(function (response)
+                    {
+                        if (!response.ok)
+                        {
+                            throw new Error('Gagal mencari pelanggan.');
+                        }
+
+                        return response.json();
+                    })
+                    .then(function (customers)
+                    {
+                        if (token !== customerSearchToken)
+                        {
+                            return;
+                        }
+
+                        if (!customers.length)
+                        {
+                            showCustomerSuggestionNote('Pelanggan belum ditemukan. Data baru akan dibuat saat checkout.');
+                            return;
+                        }
+
+                        customerSuggestions.innerHTML = '';
+
+                        customers.forEach(function (customer)
+                        {
+                            const option = document.createElement('button');
+                            const avatar = document.createElement('span');
+                            const detailWrap = document.createElement('span');
+                            const name = document.createElement('span');
+                            const detail = document.createElement('span');
+
+                            option.type = 'button';
+                            option.setAttribute('role', 'option');
+                            option.addEventListener('click', function ()
+                            {
+                                selectCustomer(customer);
+                            });
+
+                            avatar.className = 'ob-suggestion-avatar';
+                            avatar.textContent = (customer.name || '?').trim().charAt(0).toUpperCase();
+
+                            name.className = 'ob-suggestion-name';
+                            name.textContent = customer.name;
+
+                            detail.className = 'ob-suggestion-detail';
+                            detail.textContent = customer.phone || 'Nomor WhatsApp belum tersedia';
+
+                            detailWrap.appendChild(name);
+                            detailWrap.appendChild(detail);
+                            option.appendChild(avatar);
+                            option.appendChild(detailWrap);
+                            customerSuggestions.appendChild(option);
+                        });
+
+                        customerSuggestions.hidden = false;
+                    })
+                    .catch(function ()
+                    {
+                        if (token === customerSearchToken)
+                        {
+                            closeCustomerSuggestions();
+                        }
+                    });
+            }, 250);
+        });
+
+        document.addEventListener('click', function (event)
+        {
+            if (!customerSuggestions.contains(event.target) && event.target !== customerName)
+            {
+                closeCustomerSuggestions();
+            }
+        });
+
+        customerName.addEventListener('keydown', function (event)
+        {
+            if (event.key === 'Escape')
+            {
+                closeCustomerSuggestions();
+            }
+        });
 
         function renderCart()
         {

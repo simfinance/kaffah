@@ -75,8 +75,8 @@
                 <strong>Informasi Pembayaran</strong>
                 @if ($bankAccounts->isNotEmpty())
                     <p class="iv-payment-note">Silakan transfer ke salah satu rekening resmi Kaffah Store berikut:</p>
-                    @if ($order->invoice_type === 'jahit')
-                        <p class="iv-payment-note">Ekspedisi: {{ $order->expedition ?: 'Belum ditentukan' }}</p>
+                    @if ($order->expedition)
+                        <p class="iv-payment-note">Ekspedisi: {{ $order->expedition }}</p>
                     @endif
                     <div class="iv-bank-list">
                         @foreach ($bankAccounts as $account)
@@ -94,8 +94,10 @@
 
             <div class="iv-total">
                 <div><span>Total Order</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
-                @if ($order->invoice_type === 'jahit' && ($order->discount_total > 0 || $order->shipping_cost > 0))
+                @if ($order->invoice_type === 'jahit' && $order->discount_total > 0)
                     <div><span>Diskon</span><strong>Rp {{ number_format($order->discount_total, 0, ',', '.') }}</strong></div>
+                @endif
+                @if ($order->shipping_cost > 0)
                     <div><span>Ongkos Kirim</span><strong>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</strong></div>
                 @endif
                 <div class="iv-grand"><span>Total Tagihan</span><strong>Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong></div>
