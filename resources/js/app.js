@@ -12,6 +12,8 @@ Vue.component('bank-accounts-page', require('./components/BankAccountsPage.vue')
 Vue.component('expeditions-page', require('./components/ExpeditionsPage.vue').default);
 Vue.component('public-home-page', require('./components/PublicHomePage.vue').default);
 Vue.component('public-catalog-page', require('./components/PublicCatalogPage.vue').default);
+Vue.component('telegram-settings-page', require('./components/TelegramSettingsPage.vue').default);
+Vue.component('invoice-list-page', require('./components/InvoiceListPage.vue').default);
 
 if (document.getElementById('app'))
 {
