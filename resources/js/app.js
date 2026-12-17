@@ -4,6 +4,8 @@ window.Vue = require('vue');
 
 Vue.component('login-page', require('./components/LoginPage.vue').default);
 Vue.component('admin-navigation', require('./components/AdminNavigation.vue').default);
+Vue.component('order-menu', require('./components/OrderMenu.vue').default);
+Vue.component('settings-menu', require('./components/SettingsMenu.vue').default);
 
 if (document.getElementById('app'))
 {
@@ -26,4 +28,13 @@ if (navigation && window.kfData)
             });
         }
     }).$mount(navigation);
+}
+
+const page = document.getElementById('kf-page');
+
+if (page)
+{
+    new Vue({
+        el: '#kf-page'
+    });
 }
