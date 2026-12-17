@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/order/buku', 'OrderController@createBook')->name('orders.books.create');
     Route::post('/order/buku', 'OrderController@storeBook')->name('orders.books.store');
     Route::get('/order/invoice', 'OrderController@invoices')->name('orders.invoices.index');
-    Route::get('/order/invoice/{id}', 'OrderController@invoice')->name('orders.invoices.show');
+    Route::get('/order/invoice/{type}/{id}', 'OrderController@invoice')->name('orders.invoices.show');
 
     Route::get('/pengelolaan-katalog', 'CatalogController@index')->name('admin.catalog.index');
     Route::get('/pengelolaan-katalog/tambah', 'CatalogController@create')->name('admin.catalog.create');
