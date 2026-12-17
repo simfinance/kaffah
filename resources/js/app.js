@@ -6,6 +6,8 @@ Vue.component('login-page', require('./components/LoginPage.vue').default);
 Vue.component('admin-navigation', require('./components/AdminNavigation.vue').default);
 Vue.component('order-menu', require('./components/OrderMenu.vue').default);
 Vue.component('settings-menu', require('./components/SettingsMenu.vue').default);
+Vue.component('tailoring-menu', require('./components/TailoringMenu.vue').default);
+Vue.component('dashboard-page', require('./components/DashboardPage.vue').default);
 
 if (document.getElementById('app'))
 {
