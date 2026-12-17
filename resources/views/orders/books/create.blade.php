@@ -4,6 +4,7 @@
 @section('page-heading', 'Order Buku')
 
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <div class="ob-page">
     <div class="ob-intro">
         <div>
@@ -620,6 +621,48 @@
         box-shadow: none;
     }
 
+    .ob-page .select2-container {
+        width: 100% !important;
+    }
+
+    .ob-page .select2-container--default .select2-selection--single {
+        display: flex;
+        align-items: center;
+        min-height: 43px;
+        border: 1px solid var(--ob-line);
+        border-radius: 11px;
+        background: #faf7ef;
+    }
+
+    .ob-page .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 12px;
+        color: var(--ob-ink);
+        font-size: 12px;
+    }
+
+    .ob-page .select2-container--default .select2-selection--single .select2-selection__arrow {
+        top: 8px;
+        right: 7px;
+    }
+
+    .ob-page .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: var(--ob-gold);
+        box-shadow: 0 0 0 3px rgba(217, 173, 69, .16);
+    }
+
+    .ob-page .select2-dropdown {
+        overflow: hidden;
+        border: 1px solid var(--ob-line);
+        border-radius: 11px;
+    }
+
+    .ob-page .select2-search--dropdown .select2-search__field {
+        padding: 8px 10px;
+        border: 1px solid var(--ob-line);
+        border-radius: 8px;
+        outline: none;
+    }
+
     .ob-field input:focus,
     .ob-field textarea:focus {
         border-color: var(--ob-gold);
@@ -1017,4 +1060,18 @@
         renderCart();
     })();
 </script>
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(function ()
+    {
+        $('select[name="expedition"]').select2({
+            placeholder: 'Pilih ekspedisi',
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+@endpush
 @endsection

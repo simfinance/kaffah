@@ -11,7 +11,10 @@
 
     <div class="iv-toolbar">
         <a href="{{ route('orders.invoices.index') }}" class="iv-back">← Daftar Invoice</a>
-        <button type="button" id="iv-download" class="iv-download">Unduh Invoice <span>↓</span></button>
+        <div class="iv-toolbar-actions">
+            <button type="button" id="iv-whatsapp" class="iv-whatsapp">Kirim via WhatsApp <span>↗</span></button>
+            <button type="button" id="iv-download" class="iv-download">Unduh Invoice <span>↓</span></button>
+        </div>
     </div>
 
     <section id="iv-content" class="iv-paper">
@@ -163,6 +166,47 @@
         border: 0;
         background: linear-gradient(135deg, #fbeab0, #dcb04a 55%, #a87b1c);
         color: #211d15;
+    }
+
+    .iv-toolbar-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .iv-whatsapp {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 43px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 12px;
+        background: #168b50;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .iv-whatsapp:disabled,
+    .iv-download:disabled {
+        opacity: .6;
+        cursor: wait;
+    }
+
+    @media (max-width: 620px) {
+        .iv-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .iv-toolbar-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
     }
 
     .iv-paper {
@@ -455,7 +499,37 @@
     (function ()
     {
         const downloadButton = document.getElementById('iv-download');
+        const whatsappButton = document.getElementById('iv-whatsapp');
         const invoice = document.getElementById('iv-content');
+        const invoiceFileName = 'invoice_{{ $order->order_number }}.jpeg';
+        const customerPhone = @json(preg_replace('/[^0-9]/', '', (string) $order->customer_phone));
+        const whatsappMessage = @json('Berikut invoice Kaffah Store ' . $order->order_number . '. Terima kasih telah berbelanja.');
+
+        async function createInvoiceBlob()
+        {
+            return await htmlToImage.toBlob(invoice, {
+                quality: 0.98,
+                pixelRatio: 2,
+                backgroundColor: '#ffffff',
+                width: invoice.offsetWidth,
+                height: invoice.scrollHeight,
+                style: {
+                    overflow: 'visible'
+                }
+            });
+        }
+
+        function downloadBlob(blob)
+        {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.download = invoiceFileName;
+            link.href = url;
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
 
         downloadButton.addEventListener('click', async function ()
         {
@@ -465,21 +539,8 @@
 
             try
             {
-                const dataUrl = await htmlToImage.toJpeg(invoice, {
-                    quality: 0.98,
-                    pixelRatio: 2,
-                    backgroundColor: '#ffffff',
-                    width: invoice.offsetWidth,
-                    height: invoice.scrollHeight,
-                    style: {
-                        overflow: 'visible'
-                    }
-                });
-
-                const link = document.createElement('a');
-                link.download = 'invoice_{{ $order->order_number }}.jpeg';
-                link.href = dataUrl;
-                link.click();
+                const blob = await createInvoiceBlob();
+                downloadBlob(blob);
             }
             catch (error)
             {
@@ -490,6 +551,58 @@
             {
                 downloadButton.disabled = false;
                 downloadButton.innerHTML = originalText;
+            }
+        });
+
+        whatsappButton.addEventListener('click', async function ()
+        {
+            const originalText = whatsappButton.innerHTML;
+            whatsappButton.disabled = true;
+            whatsappButton.textContent = 'Menyiapkan gambar...';
+
+            try
+            {
+                const blob = await createInvoiceBlob();
+                const file = new File([blob], invoiceFileName, {
+                    type: 'image/jpeg'
+                });
+                const shareData = {
+                    files: [file],
+                    title: 'Invoice Kaffah Store',
+                    text: whatsappMessage
+                };
+
+                if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share)
+                {
+                    await navigator.share(shareData);
+                    return;
+                }
+
+                downloadBlob(blob);
+
+                const phone = customerPhone.startsWith('0')
+                    ? '62' + customerPhone.substring(1)
+                    : customerPhone;
+
+                const whatsappUrl = phone
+                    ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(whatsappMessage)
+                    : 'https://wa.me/?text=' + encodeURIComponent(whatsappMessage);
+
+                window.open(whatsappUrl, '_blank', 'noopener');
+                alert('Gambar invoice sudah diunduh. Lampirkan file JPEG tersebut di WhatsApp sebelum mengirim pesan.');
+            }
+            catch (error)
+            {
+                if (error.name !== 'AbortError')
+                {
+                    console.error('Gagal membagikan invoice:', error);
+                    alert('Invoice gagal disiapkan untuk WhatsApp. Silakan coba kembali.');
+                }
+            }
+            finally
+            {
+                whatsappButton.disabled = false;
+                whatsappButton.innerHTML = originalText;
             }
         });
     })();
