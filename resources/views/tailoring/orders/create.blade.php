@@ -9,6 +9,7 @@
 @endphp
 
 @section('content')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <style>
     .po-page { --po-gold: var(--kf-gold, #d9ad45); --po-gold-light: var(--kf-gold-light, #f7e2a0); --po-deep: var(--kf-gold-deep, #8a6414); --po-ink: #17140e; --po-line: #e7dfcd; --po-soft: #faf6ec; --po-muted: #7b7566; --po-danger: #b4322a; --po-metal: var(--kf-gold-metal, linear-gradient(135deg, #fbeab0 0%, #dcb04a 42%, #a87b1c 68%, #f1d27c 100%)); max-width: 64rem; margin: 0 auto; font-family: var(--kf-sans, system-ui, sans-serif); color: var(--po-ink); }
     .po-page *, .po-page *::before, .po-page *::after { box-sizing: border-box; }
@@ -428,7 +429,7 @@
                     </div>
 
                     <div class="po-field">
-                        <label for="shipping-cost" class="po-label">Ongkir</label>
+                        <label for="shipping-cost" class="po-label">Ongkos Kirim (input manual)</label>
                         <div class="po-affix pre"><span>Rp</span>
                             <input id="shipping-cost" name="shipping_cost" type="number" inputmode="numeric" min="0" step="1" value="{{ old('shipping_cost', 0) }}" class="po-input">
                         </div>
@@ -965,7 +966,6 @@
 </script>
 @push('scripts')
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(function ()

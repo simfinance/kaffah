@@ -75,6 +75,9 @@
                 <strong>Informasi Pembayaran</strong>
                 @if ($bankAccounts->isNotEmpty())
                     <p class="iv-payment-note">Silakan transfer ke salah satu rekening resmi Kaffah Store berikut:</p>
+                    @if ($order->invoice_type === 'jahit')
+                        <p class="iv-payment-note">Ekspedisi: {{ $order->expedition ?: 'Belum ditentukan' }}</p>
+                    @endif
                     <div class="iv-bank-list">
                         @foreach ($bankAccounts as $account)
                             <div class="iv-bank">

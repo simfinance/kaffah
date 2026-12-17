@@ -130,7 +130,7 @@
     </section>
 
     <div class="mt-5">
-        <a href="{{ route('settings.index') }}" class="text-xs font-semibold text-yellow-800 hover:text-yellow-900">Pengaturan integrasi Telegram →</a>
+        <a href="{{ route('settings.index') }}" class="text-xs font-semibold text-yellow-800 hover:text-yellow-900">Kembali ke Pengaturan Toko →</a>
     </div>
 </div>
 @endsection
