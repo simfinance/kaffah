@@ -20,6 +20,7 @@ Vue.component('production-page', require('./components/ProductionPage.vue').defa
 Vue.component('customer-list-page', require('./components/CustomerListPage.vue').default);
 Vue.component('measurement-list-page', require('./components/MeasurementListPage.vue').default);
 Vue.component('measurement-form-page', require('./components/MeasurementFormPage.vue').default);
+Vue.component('book-order-page', require('./components/BookOrderPage.vue').default);
 
 if (document.getElementById('app'))
 {
