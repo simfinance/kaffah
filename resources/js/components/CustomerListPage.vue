@@ -31,7 +31,7 @@
                 </span>
                 <div>
                     <h3>Daftar Pelanggan</h3>
-                    <p>{{ total }} pelanggan ditemukan</p>
+                    <p>{{ currentTotal }} pelanggan ditemukan</p>
                 </div>
             </div>
 

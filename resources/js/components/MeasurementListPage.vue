@@ -22,7 +22,7 @@
         <section class="mz-card">
             <div class="mz-head">
                 <h3>Riwayat Pengukuran</h3>
-                <span class="mz-count">{{ total }} catatan</span>
+                <span class="mz-count">{{ currentTotal }} catatan</span>
             </div>
 
             <form method="GET" :action="routes.index" class="mz-search" role="search" @submit.prevent="load(1)">
