@@ -39,6 +39,38 @@ class TailoringMeasurementController extends Controller
             'latest' => DB::table('tailoring_measurements')->max('measured_at'),
         ];
 
+        if ($request->expectsJson())
+        {
+            return response()->json([
+                'summary' => [
+                    'total' => $summary['total'],
+                    'customers' => $summary['customers'],
+                    'latest' => $summary['latest']
+                        ? \\Carbon\\Carbon::parse($summary['latest'])->format('d/m/y')
+                        : null,
+                ],
+                'total' => $measurements->total(),
+                'measurements' => $measurements->getCollection()->map(function ($item) {
+                    $labels = [
+                        'baju' => 'Baju',
+                        'celana_rok' => 'Celana / Rok',
+                        'jilbab' => 'Jilbab',
+                        'custom' => 'Custom',
+                    ];
+
+                    return [
+                        'id' => $item->id,
+                        'customer_name' => $item->customer_name,
+                        'customer_phone' => $item->customer_phone,
+                        'measured_at' => \\Carbon\\Carbon::parse($item->measured_at)->format('d M Y'),
+                        'type_label' => $labels[$item->measurement_type] ?? 'Ukuran',
+                        'size_label' => $item->size_label_custom ?: $item->size_label,
+                    ];
+                })->values(),
+                'pagination' => (string) $measurements->appends(['q' => $search])->links(),
+            ]);
+        }
+
         return view('tailoring.measurements.index', compact('measurements', 'summary', 'search'));
     }
 

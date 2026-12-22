@@ -49,6 +49,27 @@ class TailoringCustomerController extends Controller
                 ->count(),
         ];
 
+        if ($request->expectsJson())
+        {
+            return response()->json([
+                'summary' => $summary,
+                'total' => $customers->total(),
+                'customers' => $customers->getCollection()->map(function ($customer) {
+                    return [
+                        'id' => $customer->id,
+                        'name' => $customer->name,
+                        'phone' => $customer->phone,
+                        'address' => $customer->address,
+                        'orders_count' => (int) $customer->orders_count,
+                        'last_order_date' => $customer->last_order_date
+                            ? \\Carbon\\Carbon::parse($customer->last_order_date)->format('d/m/Y')
+                            : null,
+                    ];
+                })->values(),
+                'pagination' => (string) $customers->links(),
+            ]);
+        }
+
         return view('tailoring.customers.index', compact('customers', 'summary', 'search'));
     }
 

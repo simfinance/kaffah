@@ -17,6 +17,8 @@ Vue.component('invoice-list-page', require('./components/InvoiceListPage.vue').d
 Vue.component('invoice-detail-page', require('./components/InvoiceDetailPage.vue').default);
 Vue.component('customer-form-page', require('./components/CustomerFormPage.vue').default);
 Vue.component('production-page', require('./components/ProductionPage.vue').default);
+Vue.component('customer-list-page', require('./components/CustomerListPage.vue').default);
+Vue.component('measurement-list-page', require('./components/MeasurementListPage.vue').default);
 
 if (document.getElementById('app'))
 {
