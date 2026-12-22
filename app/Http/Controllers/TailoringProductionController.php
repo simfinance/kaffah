@@ -64,6 +64,26 @@ class TailoringProductionController extends Controller
             'completed' => DB::table('tailoring_orders')->where('status', 'Selesai')->count(),
         ];
 
+        if ($request->expectsJson())
+        {
+            return response()->json([
+                'summary' => $summary,
+                'orders' => $orders->getCollection()->map(function ($order) {
+                    return [
+                        'id' => $order->id,
+                        'order_code' => $order->order_code,
+                        'status' => $order->status,
+                        'customer_name' => $order->customer_name,
+                        'customer_phone' => $order->customer_phone,
+                        'order_date' => \\Carbon\\Carbon::parse($order->order_date)->format('d M Y'),
+                        'due_date' => $order->due_date ? \\Carbon\\Carbon::parse($order->due_date)->format('d M Y') : null,
+                        'items_count' => (int) $order->items_count,
+                    ];
+                })->values(),
+                'pagination' => (string) $orders->links(),
+            ]);
+        }
+
         return view('tailoring.production.index', [
             'orders' => $orders,
             'summary' => $summary,

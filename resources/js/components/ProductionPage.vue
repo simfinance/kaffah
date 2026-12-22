@@ -17,10 +17,10 @@
         <div v-if="errors.length" class="sp-alert bad" role="alert">{{ errors[0] }}</div>
 
         <div class="sp-stats">
-            <div class="sp-stat"><span>Total PO</span><strong>{{ formatNumber(summary.total) }}</strong></div>
-            <div class="sp-stat"><span>Sedang dikerjakan</span><strong>{{ formatNumber(summary.active) }}</strong></div>
-            <div class="sp-stat"><span>Siap diambil</span><strong>{{ formatNumber(summary.ready) }}</strong></div>
-            <div class="sp-stat"><span>Selesai</span><strong>{{ formatNumber(summary.completed) }}</strong></div>
+            <div class="sp-stat"><span>Total PO</span><strong>{{ formatNumber(currentSummary.total) }}</strong></div>
+            <div class="sp-stat"><span>Sedang dikerjakan</span><strong>{{ formatNumber(currentSummary.active) }}</strong></div>
+            <div class="sp-stat"><span>Siap diambil</span><strong>{{ formatNumber(currentSummary.ready) }}</strong></div>
+            <div class="sp-stat"><span>Selesai</span><strong>{{ formatNumber(currentSummary.completed) }}</strong></div>
         </div>
 
         <form method="GET" :action="routes.index" class="sp-card sp-filter" @submit.prevent="applyFilters">
@@ -42,7 +42,7 @@
         </form>
 
         <div id="sp-results" :aria-busy="loading ? 'true' : 'false'">
-            <article v-for="order in orders" :key="order.id" class="sp-card sp-order">
+            <article v-for="order in currentOrders" :key="order.id" class="sp-card sp-order">
                 <div class="sp-order-info">
                     <div class="sp-order-head">
                         <h3 class="sp-code">{{ order.order_code }}</h3>
@@ -84,7 +84,7 @@
                 <button v-else type="button" class="sp-btn light" @click="resetFilters">Reset</button>
             </div>
 
-            <div v-if="pagination" class="sp-pagination" v-html="pagination" @click="handlePagination"></div>
+            <div v-if="currentPagination" class="sp-pagination" v-html="currentPagination" @click="handlePagination"></div>
             <p v-if="loadError" class="sp-alert bad">{{ loadError }}</p>
         </div>
     </div>
@@ -142,6 +142,9 @@ export default
                 q: this.search,
                 status: this.selectedStatus
             },
+            currentOrders: this.orders.slice(),
+            currentSummary: Object.assign({}, this.summary),
+            currentPagination: this.pagination,
             loading: false,
             loadError: '',
             timer: null,
@@ -202,7 +205,9 @@ export default
 
                 const data = await response.json();
 
-                this.$emit('results-updated', data);
+                this.currentOrders = data.orders || [];
+                this.currentSummary = data.summary || this.currentSummary;
+                this.currentPagination = data.pagination || '';
                 history.replaceState(null, '', url);
             }
             catch (error)
