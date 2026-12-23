@@ -243,6 +243,8 @@ export default {
     {
         const old = this.old || {};
         const oldItems = Array.isArray(old.items) && old.items.length ? old.items : [{}];
+        const today = new Date();
+        const localToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
 
         return {
             form: {
@@ -250,7 +252,7 @@ export default {
                 customer_id: old.customer_id || '',
                 customer_phone: old.customer_phone || '',
                 customer_address: old.customer_address || '',
-                order_date: old.order_date || new Date().toISOString().slice(0, 10),
+                order_date: old.order_date || localToday,
                 due_date: old.due_date || '',
                 expedition: old.expedition || '',
                 shipping_cost: Number(old.shipping_cost || 0),

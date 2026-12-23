@@ -95,7 +95,7 @@
                 <div class="cg-card-body">
                     <div class="cg-field">
                         <label class="cg-label">Foto Sampul <span class="cg-opt">(maks. 4 MB)</span></label>
-                        <div ref="drop" class="cg-drop" :class="{ 'has-preview': preview }" @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="handleDrop">
+                        <div ref="drop" class="cg-drop" :class="{ 'has-preview': preview, 'is-over': dragging }" @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="handleDrop">
                             <input id="cover_image" ref="file" type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @change="selectFile">
                             <div class="cg-drop-preview" v-if="preview"><img :src="preview" alt=""></div>
                             <div class="cg-drop-empty">

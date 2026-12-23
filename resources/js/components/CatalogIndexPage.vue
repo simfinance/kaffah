@@ -56,7 +56,7 @@
             </div>
         </form>
 
-        <section :data-view="view" aria-live="polite">
+        <section id="cg-wrap" :data-view="view" aria-live="polite">
             <div id="cg-results" :class="{ 'is-loading': loading }">
                 <p class="cg-count">{{ pagination.total }} produk {{ filtered ? 'cocok dengan filter' : 'di katalog' }}</p>
 
