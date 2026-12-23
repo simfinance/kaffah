@@ -22,6 +22,7 @@ Vue.component('measurement-list-page', require('./components/MeasurementListPage
 Vue.component('measurement-form-page', require('./components/MeasurementFormPage.vue').default);
 Vue.component('book-order-page', require('./components/BookOrderPage.vue').default);
 Vue.component('catalog-index-page', require('./components/CatalogIndexPage.vue').default);
+Vue.component('catalog-form-page', require('./components/CatalogFormPage.vue').default);
 Vue.component('public-app-layout', require('./components/PublicAppLayout.vue').default);
 
 if (document.getElementById('app'))
