@@ -31,6 +31,38 @@ class CatalogController extends Controller
             });
         }
 
+        if ($request->expectsJson()) {
+            $products = $query
+                ->orderBy('catalog_type')
+                ->orderBy('sort_order')
+                ->orderByDesc('created_at')
+                ->paginate(12)
+                ->appends($request->only(['type', 'category', 'search']));
+
+            $products->getCollection()->transform(function ($product) {
+                $product->cover_image = $product->cover_image
+                    ? asset('storage/' . $product->cover_image)
+                    : null;
+
+                return $product;
+            });
+
+            return response()->json([
+                'products' => $products->items(),
+                'pagination' => [
+                    'current_page' => $products->currentPage(),
+                    'last_page' => $products->lastPage(),
+                    'total' => $products->total(),
+                ],
+                'summary' => [
+                    'all' => DB::table('products')->count(),
+                    'fashion' => DB::table('products')->where('catalog_type', 'fashion')->count(),
+                    'book' => DB::table('products')->where('catalog_type', 'book')->count(),
+                    'published' => DB::table('products')->where('is_published', 1)->count(),
+                ],
+            ]);
+        }
+
         $products = $query
             ->orderBy('catalog_type')
             ->orderBy('sort_order')
