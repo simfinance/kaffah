@@ -8,29 +8,6 @@
         :description='@json($description)'
         :catalog-type='@json($catalogType)'
         :pagination-html='@json((string) $products->links())'
-        :products='@json($products->map(function ($product) use ($variantsByProduct) {
-            $details = json_decode($product->details ?: "{}", true) ?: [];
-            $variants = $variantsByProduct->get($product->id, collect())->map(function ($variant) {
-                $attributes = json_decode($variant->attributes ?: "{}", true) ?: [];
-                return [
-                    "id" => $variant->id,
-                    "label" => $variant->label,
-                    "attributes" => array_values(array_filter($attributes)),
-                    "price" => (float) $variant->price
-                ];
-            })->values();
-
-            return [
-                "id" => $product->id,
-                "name" => $product->name,
-                "product_code" => $product->product_code,
-                "category" => $product->category,
-                "description" => \Illuminate\Support\Str::limit(strip_tags($product->description), 110),
-                "cover_image" => $product->cover_image ? asset("storage/" . $product->cover_image) : null,
-                "price" => (float) $product->price,
-                "details" => $details,
-                "variants" => $variants
-            ];
-        })->values())'
+        :products='@json($catalogProducts)'
 ></public-catalog-page>
 @endsection

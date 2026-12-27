@@ -42,6 +42,14 @@ class HomeController extends Controller
                 ->get();
         }
 
-        return view('home', compact('fashionProducts', 'bookProducts'));
+        $publicLayoutRoutes = [
+            'home' => route('home'),
+            'fashion' => route('catalog.fashion'),
+            'books' => route('catalog.books'),
+            'dashboard' => route('dashboard'),
+            'login' => route('login'),
+        ];
+
+        return view('home', compact('fashionProducts', 'bookProducts', 'publicLayoutRoutes'));
     }
 }

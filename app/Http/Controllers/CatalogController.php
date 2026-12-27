@@ -205,12 +205,47 @@ class CatalogController extends Controller
             ->get()
             ->groupBy('product_id');
 
+        $catalogProducts = $products->getCollection()->map(function ($product) use ($variants) {
+            $details = json_decode($product->details ?: '{}', true) ?: [];
+            $productVariants = $variants->get($product->id, collect())->map(function ($variant) {
+                $attributes = json_decode($variant->attributes ?: '{}', true) ?: [];
+
+                return [
+                    'id' => $variant->id,
+                    'label' => $variant->label,
+                    'attributes' => array_values(array_filter($attributes)),
+                    'price' => (float) $variant->price,
+                ];
+            })->values();
+
+            return [
+                'id' => $product->id,
+                'name' => $product->name,
+                'product_code' => $product->product_code,
+                'category' => $product->category,
+                'description' => \\Illuminate\\Support\\Str::limit(strip_tags($product->description), 110),
+                'cover_image' => $product->cover_image ? asset('storage/' . $product->cover_image) : null,
+                'price' => (float) $product->price,
+                'details' => $details,
+                'variants' => $productVariants,
+            ];
+        })->values();
+
+        $publicLayoutRoutes = [
+            'home' => route('home'),
+            'fashion' => route('catalog.fashion'),
+            'books' => route('catalog.books'),
+            'dashboard' => route('dashboard'),
+            'login' => route('login'),
+        ];
+
         return view('catalog.index', [
             'products' => $products,
-            'variantsByProduct' => $variants,
+            'catalogProducts' => $catalogProducts,
             'heading' => $heading,
             'description' => $description,
             'catalogType' => $type,
+            'publicLayoutRoutes' => $publicLayoutRoutes,
         ]);
     }
 

@@ -10,7 +10,7 @@
 <body>
     <div id="app">
         <public-app-layout
-            :routes='@json(["home" => route("home"), "fashion" => route("catalog.fashion"), "books" => route("catalog.books"), "dashboard" => route("dashboard"), "login" => route("login")])'
+            :routes='@json($publicLayoutRoutes)'
             :authenticated='@json(auth()->check())'
             :year='@json((int) date("Y"))'
         >
