@@ -57,3 +57,48 @@ if (page)
         el: '#kf-page'
     });
 }
+
+if (window.Swal)
+{
+    window.alert = function (message)
+    {
+        window.Swal.fire({
+            icon: 'warning',
+            title: 'Perhatian',
+            text: String(message),
+            confirmButtonText: 'Mengerti',
+            heightAuto: false
+        });
+    };
+
+    document.addEventListener('submit', function (event)
+    {
+        var form = event.target.closest('form[data-confirm]');
+
+        if (!form || form.dataset.confirmed === 'true')
+        {
+            return;
+        }
+
+        event.preventDefault();
+
+        window.Swal.fire({
+            icon: 'warning',
+            title: form.dataset.confirmTitle || 'Konfirmasi tindakan',
+            text: form.dataset.confirm,
+            showCancelButton: true,
+            confirmButtonText: form.dataset.confirmButton || 'Ya, lanjutkan',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusCancel: true,
+            heightAuto: false
+        }).then(function (result)
+        {
+            if (result.isConfirmed)
+            {
+                form.dataset.confirmed = 'true';
+                form.submit();
+            }
+        });
+    });
+}
