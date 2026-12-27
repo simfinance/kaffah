@@ -30,13 +30,15 @@ jobs:
             - name: Siapkan Node.js
               uses: actions/setup-node@v6
               with:
-                  node-version: '14'
+                  node-version: '20'
                   cache: 'npm'
 
             - name: Pasang dependency frontend
               run: npm ci
 
             - name: Build aset frontend
+              env:
+                  NODE_OPTIONS: --openssl-legacy-provider
               run: npm run production
 
             - name: Siapkan konfigurasi pengujian
