@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
@@ -223,13 +224,16 @@ class CatalogController extends Controller
                 'name' => $product->name,
                 'product_code' => $product->product_code,
                 'category' => $product->category,
-                'description' => \\Illuminate\\Support\\Str::limit(strip_tags($product->description), 110),
+                'description' => Str::limit(strip_tags($product->description), 110),
                 'cover_image' => $product->cover_image ? asset('storage/' . $product->cover_image) : null,
                 'price' => (float) $product->price,
                 'details' => $details,
                 'variants' => $productVariants,
             ];
         })->values();
+
+        $isAuthenticated = auth()->check();
+        $currentYear = (int) date('Y');
 
         $publicLayoutRoutes = [
             'home' => route('home'),
@@ -246,6 +250,8 @@ class CatalogController extends Controller
             'description' => $description,
             'catalogType' => $type,
             'publicLayoutRoutes' => $publicLayoutRoutes,
+            'isAuthenticated' => $isAuthenticated,
+            'currentYear' => $currentYear,
         ]);
     }
 

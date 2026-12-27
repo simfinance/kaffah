@@ -11,8 +11,8 @@
     <div id="app">
         <public-app-layout
             :routes='@json($publicLayoutRoutes)'
-            :authenticated='@json(auth()->check())'
-            :year='@json((int) date("Y"))'
+            :authenticated='@json($isAuthenticated)'
+            :year='@json($currentYear)'
         >
             @yield('content')
         </public-app-layout>

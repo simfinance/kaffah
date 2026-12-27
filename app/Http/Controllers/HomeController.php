@@ -42,6 +42,9 @@ class HomeController extends Controller
                 ->get();
         }
 
+        $isAuthenticated = auth()->check();
+        $currentYear = (int) date('Y');
+
         $publicLayoutRoutes = [
             'home' => route('home'),
             'fashion' => route('catalog.fashion'),
@@ -50,6 +53,6 @@ class HomeController extends Controller
             'login' => route('login'),
         ];
 
-        return view('home', compact('fashionProducts', 'bookProducts', 'publicLayoutRoutes'));
+        return view('home', compact('fashionProducts', 'bookProducts', 'publicLayoutRoutes', 'isAuthenticated', 'currentYear'));
     }
 }
