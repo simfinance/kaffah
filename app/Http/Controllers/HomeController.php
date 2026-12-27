@@ -20,7 +20,18 @@ class HomeController extends Controller
                 ->orderBy('sort_order')
                 ->orderByDesc('created_at')
                 ->limit(8)
-                ->get();
+                ->get()
+                ->map(function ($product) {
+                    return [
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'price' => (float) $product->price,
+                        'cover_image' => $product->cover_image
+                            ? asset('storage/' . $product->cover_image)
+                            : null,
+                    ];
+                })
+                ->values();
 
             $bookProducts = DB::table('products')
                 ->where('catalog_type', 'book')

@@ -4,7 +4,7 @@
 
 @section('content')
 <public-home-page
-        :products='@json($fashionProducts->map(function ($product) { return ["id" => $product->id, "name" => $product->name, "price" => (float) $product->price, "cover_image" => $product->cover_image ? asset("storage/" . $product->cover_image) : null]; })->values())'
+        :products='@json($fashionProducts)'
         :routes='@json(["fashion" => route("catalog.fashion"), "books" => route("catalog.books")])'
 ></public-home-page>
 @endsection
