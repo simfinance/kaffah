@@ -59,29 +59,15 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="kf-body text-gray-800 antialiased">
-    <div id="kf-shell" class="kf-shell">
-        <div class="kf-main-col">
-            <header class="kf-appbar">
-                <span class="kf-logo">
-                    <img src="{{ asset('images/kaffah_hijab.png') }}" alt="Kaffah Hijab">
-                </span>
-                <div class="kf-heading">
-                    <p class="kf-eyebrow">Kaffah Store</p>
-                    <h1 class="kf-title">@yield('page-heading', 'Dashboard')</h1>
-                </div>
-                <span class="kf-date">{{ now()->format('d/m/Y') }}</span>
-                <span class="kf-avatar">{{ $kfInitial }}</span>
-            </header>
-
-            <main class="kf-content">
-                <div class="kf-inner">
-                    @yield('content')
-                </div>
-            </main>
-        </div>
+    <div id="kf-shell">
+        <admin-shell
+            :config='@json($kfData)'
+            page-heading="@yield('page-heading', 'Dashboard')"
+            current-date="{{ now()->format('d/m/Y') }}"
+        >
+            @yield('content')
+        </admin-shell>
     </div>
-
-    <div id="kf-nav"></div>
 
     <script>
         window.kfData = {!! json_encode($kfData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};

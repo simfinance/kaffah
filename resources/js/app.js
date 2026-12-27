@@ -4,6 +4,7 @@ window.Vue = require('vue');
 
 Vue.component('login-page', require('./components/LoginPage.vue').default);
 Vue.component('admin-navigation', require('./components/AdminNavigation.vue').default);
+Vue.component('admin-shell', require('./components/AdminShell.vue').default);
 Vue.component('order-menu', require('./components/OrderMenu.vue').default);
 Vue.component('settings-menu', require('./components/SettingsMenu.vue').default);
 Vue.component('tailoring-menu', require('./components/TailoringMenu.vue').default);
@@ -33,28 +34,10 @@ if (document.getElementById('app'))
     });
 }
 
-const navigation = document.getElementById('kf-nav');
-
-if (navigation && window.kfData)
+if (document.getElementById('kf-shell'))
 {
     new Vue({
-        render(createElement)
-        {
-            return createElement('admin-navigation', {
-                props: {
-                    config: window.kfData
-                }
-            });
-        }
-    }).$mount(navigation);
-}
-
-const page = document.getElementById('kf-page');
-
-if (page)
-{
-    new Vue({
-        el: '#kf-page'
+        el: '#kf-shell'
     });
 }
 
