@@ -53,3 +53,12 @@ jobs:
                   DB_CONNECTION: sqlite
                   DB_DATABASE: database/testing.sqlite
               run: vendor/bin/phpunit
+
+            - name: Tampilkan log Laravel jika pengujian gagal
+              if: failure()
+              run: |
+                  if [ -f storage/logs/laravel.log ]; then
+                      tail -n 200 storage/logs/laravel.log
+                  else
+                      echo "File log Laravel tidak ditemukan."
+                  fi
