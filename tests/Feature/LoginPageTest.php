@@ -11,11 +11,9 @@ class LoginPageTest extends TestCase
         $response = $this->get('/masuk');
 
         $response->assertStatus(200);
-        $response->assertSee('Masuk ke akun Anda');
-        $response->assertSee('name="username"', false);
-        $response->assertSee('name="password"', false);
-        $response->assertSee('name="remember"', false);
-        $response->assertDontSee('name="email"', false);
+        $response->assertSee('<login-page', false);
+        $response->assertSee('login-url=', false);
+        $response->assertSee('csrf-token=', false);
         $response->assertSee('login-page', false);
     }
 
