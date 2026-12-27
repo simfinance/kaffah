@@ -42,6 +42,8 @@
                 Belum ada produk yang ditampilkan.
             </div>
         </div>
+
+        <div v-if="paginationHtml" class="max-w-7xl mx-auto pb-12" v-html="paginationHtml"></div>
     </section>
 </template>
 
@@ -64,6 +66,10 @@ export default
         products: {
             type: Array,
             default: () => []
+        },
+        paginationHtml: {
+            type: String,
+            default: ''
         }
     },
     methods: {

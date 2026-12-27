@@ -7,6 +7,7 @@
         :heading='@json($heading)'
         :description='@json($description)'
         :catalog-type='@json($catalogType)'
+        :pagination-html='@json((string) $products->links())'
         :products='@json($products->map(function ($product) use ($variantsByProduct) {
             $details = json_decode($product->details ?: "{}", true) ?: [];
             $variants = $variantsByProduct->get($product->id, collect())->map(function ($variant) {
@@ -32,7 +33,4 @@
             ];
         })->values())'
 ></public-catalog-page>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        {{ $products->links() }}
-</div>
 @endsection
